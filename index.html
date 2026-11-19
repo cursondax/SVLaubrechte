@@ -659,16 +659,16 @@ tbody td{padding:.5rem .85rem;border-bottom:1px solid var(--grey100);vertical-al
         <p>&#214;ffnet die Druckansicht. Im Browser-Druckdialog &bdquo;Als PDF speichern&ldquo; w&#228;hlen.<br>
         Jeder Bezirk beginnt auf einer neuen Seite mit Kopfzeile und Spalten&#252;berschriften.</p>
         <div style="margin-top:.75rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap">
-          <label style="font-size:.88rem;font-weight:600;color:var(--grey700)">Spalte &bdquo;Suppe&ldquo; einblenden in:</label>
-          <select id="suppe-bezirk" style="padding:.4rem .75rem;border:1.5px solid var(--grey300);border-radius:6px;font-size:.88rem;font-family:inherit;background:#fff">
-            <option value="0">&#8211; kein Bezirk (Suppe weglassen)</option>
-            <option value="1">Bezirk 1</option>
-            <option value="2">Bezirk 2</option>
-            <option value="3">Bezirk 3</option>
-            <option value="4">Bezirk 4</option>
-            <option value="-1">alle Bezirke</option>
-          </select>
+          <label for="suppe-jahr" style="font-size:.88rem;font-weight:600;color:var(--grey700)">Suppengeld im Jahr:</label>
+          <input type="number" id="suppe-jahr" min="2000" max="2100" step="1" onchange="suppeJahrGewechselt()" style="width:5.5rem;padding:.4rem .6rem;border:1.5px solid var(--grey300);border-radius:6px;font-size:.88rem;font-family:inherit;background:#fff">
+          <span style="font-size:.88rem;font-weight:600;color:var(--grey700)">Spalte &bdquo;Suppe&ldquo; in:</span>
+          <label style="font-size:.88rem;display:inline-flex;align-items:center;gap:.25rem"><input type="checkbox" class="suppe-bz" value="1" onchange="suppeAuswahlGeaendert()"> Bezirk 1</label>
+          <label style="font-size:.88rem;display:inline-flex;align-items:center;gap:.25rem"><input type="checkbox" class="suppe-bz" value="2" onchange="suppeAuswahlGeaendert()"> Bezirk 2</label>
+          <label style="font-size:.88rem;display:inline-flex;align-items:center;gap:.25rem"><input type="checkbox" class="suppe-bz" value="3" onchange="suppeAuswahlGeaendert()"> Bezirk 3</label>
+          <label style="font-size:.88rem;display:inline-flex;align-items:center;gap:.25rem"><input type="checkbox" class="suppe-bz" value="4" onchange="suppeAuswahlGeaendert()"> Bezirk 4</label>
+          <button type="button" class="btn btn-clear" style="padding:.35rem .7rem;font-size:.8rem" onclick="suppeVorschlag()">&#8635; Vorschlag</button>
         </div>
+        <p id="suppe-hinweis" style="font-size:.8rem;color:var(--grey700);margin-top:.4rem"></p>
       </div>
       <button class="btn btn-pdf" onclick="exportPDF()">&#128438; Drucken / Als PDF speichern</button>
     </div>
@@ -1570,14 +1570,14 @@ function bezirkeDateiname(){
 // Bezirkslisten als A4-PDF, gleicher Aufbau wie renderBezirkePrint():
 // je Bezirk eigene Seiten mit 30 Zeilen, leere Spalten zum Ausfuellen.
 function bezirkePdf(lib){
-  var suppeBz = parseInt(document.getElementById('suppe-bezirk').value) || 0;
+  var suppeListe = suppeBezirke(), suppeJ = suppeJahr();
   var ROWS = 30;
   var doc = new lib.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
   var L = 12, R = 194, TOP = 12, RH = 8;
   var today = new Date().toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit', year:'numeric' });
   var ersteSeite = true;
   for (var b = 1; b <= 4; b++) {
-    var showSuppe = (suppeBz === -1 || suppeBz === b);
+    var showSuppe = suppeListe.indexOf(b) >= 0;
     var cols = [ { t: 'Nr.', w: 11 }, { t: 'Name / Vorname', w: 0 }, { t: 'Vermerke / E-Mail', w: 52 }, { t: 'Beitrag', w: 18 } ];
     if (showSuppe) cols.push({ t: 'Suppe', w: 18 });
     var rest = R - L; cols.forEach(function(c){ rest -= c.w; }); cols[1].w = rest;
@@ -1596,7 +1596,7 @@ function bezirkePdf(lib){
       doc.text(list.length + ' Einträge' + (pages > 1 ? '   (Seite ' + (p + 1) + '/' + pages + ')' : ''), L + hw + 3, y + 5);
       doc.setDrawColor(31, 78, 121); doc.setLineWidth(0.7); doc.line(L, y + 7, R, y + 7);
       doc.setFontSize(8); doc.setTextColor(100);
-      doc.text('Stand: ' + today + '    SV Lau-Brechte', L, y + 11);
+      doc.text('Stand: ' + today + '    SV Lau-Brechte' + (showSuppe ? '    Suppengeld ' + suppeJ : ''), L, y + 11);
       if (chunk.some(function(m){ return m.ehren; })) {
         var lx = L + doc.getTextWidth('Stand: ' + today + '    SV Lau-Brechte') + 6;
         doc.setFillColor(250, 215, 181); doc.rect(lx, y + 8.6, 26, 3.4, 'F');
@@ -1644,6 +1644,68 @@ function bezirkePdf(lib){
   return doc.output('blob');
 }
 
+// ---------- Suppengeld ----------
+// Regel: nur in geraden Jahren, immer zwei Bezirke im Wechsel.
+// 2024 = Bezirke 3+4, 2026 = Bezirke 1+2, 2028 = 3+4 usw. Ungerade Jahre: kein Suppengeld.
+// Abweichungen je Jahr werden in localStorage 'sgO_suppe' gemerkt, z. B. {"2026":[1,2]}.
+function suppeStandard(j){
+  if (j % 2 !== 0) return [];
+  var k = (((j - 2024) / 2) % 2 + 2) % 2;
+  return k === 0 ? [3, 4] : [1, 2];
+}
+function suppeGespeichert(){
+  // Leeres Objekt kommt vom PHP-Server als [] zurueck -> immer als Objekt behandeln
+  try { var g = JSON.parse(localStorage.getItem('sgO_suppe') || '{}'); return (g && typeof g === 'object' && !Array.isArray(g)) ? g : {}; } catch(e){ return {}; }
+}
+function suppeSpeichern(g){
+  try { localStorage.setItem('sgO_suppe', JSON.stringify(g)); } catch(e){}
+  if (typeof syncTriggerPush === 'function') syncTriggerPush();
+}
+function suppeJahr(){
+  var j = parseInt(document.getElementById('suppe-jahr').value, 10);
+  return isNaN(j) ? new Date().getFullYear() : j;
+}
+function suppeSetzeHaken(liste){
+  document.querySelectorAll('.suppe-bz').forEach(function(cb){ cb.checked = liste.indexOf(parseInt(cb.value, 10)) >= 0; });
+}
+function suppeHinweis(){
+  var j = suppeJahr(), akt = suppeBezirke(), std = suppeStandard(j);
+  var regel = std.length ? 'Regel ' + j + ': Bezirk ' + std.join(' und ') + '.' : j + ' ist ein ungerades Jahr, laut Regel kein Suppengeld.';
+  var gleich = akt.join(',') === std.join(',');
+  var txt = regel + (gleich ? '' : ' Abweichend ausgewählt: ' + (akt.length ? 'Bezirk ' + akt.join(', ') : 'keiner') + '.');
+  document.getElementById('suppe-hinweis').textContent = txt;
+}
+function suppeJahrGewechselt(){
+  var j = suppeJahr(), g = suppeGespeichert();
+  suppeSetzeHaken(g.hasOwnProperty(j) ? g[j] : suppeStandard(j));
+  suppeHinweis();
+}
+function suppeAuswahlGeaendert(){
+  var j = suppeJahr(), g = suppeGespeichert(), akt = suppeBezirke();
+  if (akt.join(',') === suppeStandard(j).join(',')) delete g[j]; else g[j] = akt;
+  suppeSpeichern(g);
+  suppeHinweis();
+}
+function suppeVorschlag(){
+  var j = suppeJahr(), g = suppeGespeichert();
+  var hatte = g.hasOwnProperty(j);
+  delete g[j];
+  if (hatte) suppeSpeichern(g);
+  suppeSetzeHaken(suppeStandard(j));
+  suppeHinweis();
+}
+function suppeBezirke(){
+  var r = [];
+  document.querySelectorAll('.suppe-bz').forEach(function(cb){ if (cb.checked) r.push(parseInt(cb.value, 10)); });
+  return r;
+}
+function suppeInit(){
+  var f = document.getElementById('suppe-jahr');
+  if (!f) return;
+  f.value = new Date().getFullYear();
+  suppeJahrGewechselt();
+}
+
 function exportPDF(){
   if (istIOS()) { pdfTeilen(bezirkePdf, bezirkeDateiname()); return; }
   renderBezirkePrint();
@@ -1659,14 +1721,14 @@ function exportPDF(){
 // und vor anderen Druckfunktionen (karteDrucken).
 
 function renderBezirkePrint(){
-  var suppeBz=parseInt(document.getElementById('suppe-bezirk').value)||0;
+  var suppeListe=suppeBezirke(), suppeJ=suppeJahr();
   var ROWS=30;
   var grid=document.getElementById('bz-print');
   var today=new Date().toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
   var html='';
   var firstBlock=true;
   for(var b=1;b<=4;b++){
-    var showSuppe=(suppeBz===-1 || suppeBz===b);   // -1 = alle Bezirke
+    var showSuppe=suppeListe.indexOf(b)>=0;
     var suppeTh=showSuppe?'<th>Suppe</th>':'';
     var thead='<thead><tr><th>Nr.</th><th>Name / Vorname</th><th>Vermerke / E-Mail</th><th>Beitrag</th>'+suppeTh+'</tr></thead>';
     var list=members.filter(function(m){return m.bz===b;});
@@ -1693,6 +1755,7 @@ function renderBezirkePrint(){
         +' <span style="font-size:9pt;font-weight:normal;color:#555">'+list.length+' Einträge</span>'
         +pageInfo+'</div>'
         +'<div class="page-sub">Stand: '+today+'  &nbsp;&nbsp;  SV Lau-Brechte'
+        +(showSuppe?'  &nbsp;&nbsp;  Suppengeld '+suppeJ:'')
         +(chunk.some(function(m){return m.ehren;})?'<span class="print-legend-ehren">= Ehrenmitglied</span>':'')
         +'</div>'
         +'<table class="print-tbl">'+thead+'<tbody>'+rows+'</tbody></table></div>';
@@ -4339,6 +4402,14 @@ function syncApplyServerData(data, opts){
   if('start_coord' in data){
     try{if(data.start_coord)localStorage.setItem('sgO_start_coord',JSON.stringify(data.start_coord));else localStorage.removeItem('sgO_start_coord');}catch(e){}
   }
+  // Suppengeld: Feld vorhanden -> uebernehmen; fehlt es (aeltere Serverdaten),
+  // lokalen Wert behalten
+  // (ein leeres Objekt liefert PHP als [] -> als "keine Abweichungen" werten)
+  if('suppe' in data){
+    var sp = (data.suppe && typeof data.suppe === 'object' && !Array.isArray(data.suppe)) ? data.suppe : {};
+    try{localStorage.setItem('sgO_suppe',JSON.stringify(sp));}catch(e){}
+    suppeJahrGewechselt();
+  }
   // Schuetzenkoenige uebernehmen
   if(Array.isArray(data.kings)){
     kings = data.kings;
@@ -4390,6 +4461,9 @@ function syncCollectPayload(){
   pl.start = localStorage.getItem('sgO_start') || '';
   pl.start_coord = null;
   try{var sc=localStorage.getItem('sgO_start_coord');if(sc)pl.start_coord=JSON.parse(sc);}catch(e){}
+  // Suppengeld-Abweichungen je Jahr immer mitschicken (auch leer), sonst
+  // kommt eine zurueckgenommene Abweichung von anderen Geraeten zurueck
+  pl.suppe = suppeGespeichert();
   pl.client_ts = localStorage.getItem('sgO_saved') || new Date().toISOString();
   // Konfliktschutz: auf welchem Server-Stand beruhen diese Daten?
   // IMMER mitschicken: ohne base_rev speichert der Server ungeprueft (Weg fuer
@@ -4969,6 +5043,7 @@ function openMoreSheet(){document.getElementById('moreSheet').classList.add('ope
 function closeMoreSheet(){document.getElementById('moreSheet').classList.remove('open');}
 
 init();
+suppeInit();
 syncBootstrap();
 </script>
 </body>

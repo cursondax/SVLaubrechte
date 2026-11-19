@@ -298,6 +298,24 @@ if ($method === 'POST') {
     // Steuerfelder nicht mit abspeichern
     unset($payload['base_rev'], $payload['force']);
 
+    // Felder, die der Client gar nicht mitschickt, vom bisherigen Stand
+    // uebernehmen. Hintergrund: Ein Geraet mit einer aelteren App-Version kennt
+    // neuere Felder (z. B. "suppe") noch nicht. Ohne diese Zeilen wuerden sie
+    // bei jedem Speichern von so einem Geraet auf dem Server geloescht.
+    // Neuere Apps schicken ihre Felder immer mit (auch leer) und loeschen so
+    // weiterhin gezielt.
+    if (is_file($current)) {
+        $prev = json_decode((string) @file_get_contents($current), true);
+        if (is_array($prev)) {
+            $server_felder = ['rev', 'server_ts', 'count', 'client_ts', 'base_rev', 'force'];
+            foreach ($prev as $k => $v) {
+                if (!array_key_exists($k, $payload) && !in_array($k, $server_felder, true)) {
+                    $payload[$k] = $v;
+                }
+            }
+        }
+    }
+
     // Server-Zeitstempel einsetzen (UTC ISO-8601)
     $payload['rev']       = $cur_rev + 1;
     $payload['server_ts'] = gmdate('Y-m-d\TH:i:s\Z');
