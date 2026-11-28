@@ -1034,6 +1034,8 @@ tbody td a:hover{text-decoration:underline}
 /* ---------- 9 Handy und Tablet ---------- */
 .bottom-nav{display:none}
 @media (max-width:1099px){
+  .hdr-brand,.hdr-brand>div{min-width:0}
+  .hdr h1{overflow:hidden;text-overflow:ellipsis}
   .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
   .st-grid{grid-template-columns:minmax(0,1fr)}
 }
@@ -1161,6 +1163,7 @@ tbody td a:hover{text-decoration:underline}
 tr.tr-letter td{padding:.4rem .85rem;background:var(--surface2);color:var(--accent);font:750 .875rem var(--f-disp);letter-spacing:.08em}
 tr.tr-letter:hover{background:none}
 .toast .t-txt{min-width:0}
+@media (max-width:960px){.hdr-long,.hdr-badge{display:none}}
 .badge.tags-mob{display:none}
 .modal-hd,.modal-ft{background:var(--surface)}
 @media (max-width:700px){#tbody .badge.tags-mob{display:inline-flex}}
@@ -1181,6 +1184,10 @@ tr.tr-letter:hover{background:none}
   :root{--g1:var(--surface);--g2:var(--surface);--g3:var(--surface)}
 }
 
+}
+/* Neue Bedienelemente nie mitdrucken (Druckteil oben bleibt unveraendert) */
+@media print{
+  .fab,#sec-start,#fcDialog,svg.ico,.e-actions,.kf-sheet-hd,.tab-sep{display:none!important}
 }
 </style>
 </head>
