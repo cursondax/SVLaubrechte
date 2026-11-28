@@ -880,14 +880,66 @@ tbody td a:hover{text-decoration:underline}
 .k-orte-box input{accent-color:var(--fill)}
 .k-orte-actions{display:flex;gap:.8rem;margin-top:.35rem;font-size:.9rem}
 .k-orte-actions a{color:var(--accent);cursor:pointer;font-weight:650;text-decoration:none}
-.k-gebiet-row{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
-.k-gebiet-row select{flex:1 1 180px;min-width:0}
-.k-gebiet-row .btn{min-height:42px;padding:.45rem .85rem;font-size:.92rem}
-.k-draw-bar{display:none;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.9rem;padding:.6rem .85rem;border-radius:14px;background:var(--warnbg);border:1.5px solid color-mix(in srgb,var(--warn) 50%,transparent);font-size:.92rem;color:var(--ink)}
+/* Gebiet zeichnen: Leiste mit Titel, Hilfe und Knöpfen direkt über der Karte */
+.k-draw-bar{display:none;flex-direction:column;align-items:stretch;gap:.45rem;margin-top:.9rem;padding:.65rem .8rem;border-radius:16px;background:var(--warnbg);border:1.5px solid color-mix(in srgb,var(--warn) 50%,transparent);font-size:.92rem;color:var(--ink)}
 .k-draw-bar.on{display:flex}
-.k-draw-bar .txt{flex:1 1 220px}
-.k-draw-bar .btn{min-height:40px;padding:.4rem .85rem;font-size:.9rem}
-.draw-pt-icon{background:#B26A12;border:2px solid #fff;border-radius:50%;width:14px;height:14px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.kdb-kopf{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .7rem}
+.kdb-kopf b{font-weight:750}
+.kdb-kopf span{color:var(--ink2);font-variant-numeric:tabular-nums}
+.kdb-hilfe{font-size:.82rem;line-height:1.45;color:var(--ink2)}
+.kdb-btns{display:flex;flex-wrap:wrap;gap:.45rem}
+.kdb-btns .btn{min-height:40px;padding:.4rem .8rem;font-size:.9rem}
+.kdb-btns .btn-save{margin-left:auto}
+.kdb-btns .btn:disabled{opacity:.45;cursor:default;transform:none}
+/* Eckpunkte und Einfüge-Kreise (große Tippflächen) */
+.k-draw-pt,.k-draw-mid{display:grid!important;place-items:center;cursor:grab}
+.k-draw-pt span{display:block;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #B26A12;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.k-draw-pt.sel span{width:22px;height:22px;background:#B26A12;border-color:#fff;box-shadow:0 0 0 3px #A8262E,0 1px 4px rgba(0,0,0,.45)}
+.k-draw-mid span{display:block;width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.9);border:2px solid #B26A12;opacity:.9}
+#map.drawing .leaflet-marker-icon.k-draw-pt,#map.drawing .leaflet-marker-icon.k-draw-mid{pointer-events:auto;opacity:1}
+.k-draw-pop .leaflet-popup-content-wrapper{padding:0;border-radius:14px}
+.k-draw-pop .leaflet-popup-content{margin:6px}
+.k-draw-pop .btn{white-space:nowrap}
+/* Name des aktiven Gebiets mitten in der Fläche */
+.leaflet-tooltip.k-gebiet-label{background:var(--g3);border:1.5px solid #C55A11;color:var(--ink);font-weight:750;font-size:.8rem;padding:2px 8px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.18);white-space:nowrap}
+.leaflet-tooltip.k-gebiet-label::before{display:none}
+/* Gebiets-Leiste unten auf der Karte (Leaflet-Steuerelement) */
+.k-gebiet-bar:not(.leaflet-control){display:none}
+#map .leaflet-bottom.leaflet-left{right:0}
+#map .leaflet-control.k-gebiet-bar{float:none;clear:none;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;max-width:620px;margin:0 10px 24px;padding:.35rem .4rem .35rem .55rem;border-radius:16px;background:var(--g3);border:1px solid var(--edge);box-shadow:var(--sh2);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);color:var(--ink);font:500 .9rem var(--f-text)}
+#map.drawing .leaflet-control.k-gebiet-bar{display:none}
+.k-gebiet-bar [hidden]{display:none!important}
+.kgb-ico{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;background:var(--surface2);color:var(--ink2)}
+.k-gebiet-bar.aktiv .kgb-ico{background:color-mix(in srgb,#C55A11 16%,transparent);color:#C55A11}
+.kgb-ico .ico{width:18px;height:18px}
+.kgb-txt{flex:1 1 90px;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.kgb-txt b,.kgb-txt small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kgb-txt b{font-weight:750;font-size:.92rem}
+.kgb-txt small{font-size:.78rem;color:var(--ink2)}
+.kgb-aus{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;border:1px solid var(--line2);background:var(--surface);color:var(--ink2);cursor:pointer}
+.kgb-aus:hover{color:var(--err)}
+.kgb-aus .ico{width:16px;height:16px}
+.k-gebiet-bar .btn-sm{flex:none;min-height:36px;padding:.3rem .65rem;font-size:.86rem}
+.kgb-kurz{display:none}
+/* Gebiete-Liste */
+.gs-info{font-size:.92rem;color:var(--ink2);line-height:1.5;margin:0 0 .8rem}
+.gs-list{display:flex;flex-direction:column;gap:.55rem}
+.gs-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.5rem .7rem;padding:.7rem .8rem;border-radius:14px;border:1px solid var(--line2);background:var(--g1)}
+.gs-row.on{border-color:color-mix(in srgb,var(--accent) 55%,transparent);background:var(--sel)}
+.gs-main{display:flex;flex-direction:column;min-width:0}
+.gs-main b{font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gs-main small{font-size:.84rem;color:var(--ink2)}
+.gs-aktiv{background:var(--sel);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+.gs-aktiv .ico{width:14px;height:14px}
+.gs-acts{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:.4rem}
+.gs-acts .btn{min-height:36px;padding:.3rem .7rem;font-size:.86rem}
+.gs-del{color:var(--err)!important}
+.gs-leer{font-size:.9rem;color:var(--ink2);margin:.4rem 0 0}
+/* Eingabefeld im Rückfrage-Dialog */
+.fcd-eingabe[hidden]{display:none!important}
+.fcd-eingabe input{width:100%}
+.fcd-fehler{font-size:.86rem;color:var(--err)}
+.fcd-fehler:empty{display:none}
 /* Marker */
 .tour-num-icon{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#174D35;color:#fff;border:2px solid #fff;font-weight:750;font-size:.8rem;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .tour-num-icon.start{background:#267653}
@@ -1148,6 +1200,23 @@ tbody td a:hover{text-decoration:underline}
   #sec-karte .k-actions .btn{justify-content:center;padding:.55rem .5rem;font-size:.92rem}
   #sec-karte .k-actions .k-route-btn{grid-column:1 / -1}
   .tour-list{border-radius:24px}
+  /* Gebiet: kurze Knopftexte; beim Zeichnen Leiste direkt über der Karte, Filter-Knopf weg */
+  .kgb-lang{display:none}
+  .kgb-kurz{display:inline}
+  #map .leaflet-control.k-gebiet-bar{margin:0 8px 22px;gap:.35rem;padding:.3rem .35rem .3rem .45rem}
+  .kgb-ico{width:28px;height:28px}
+  .kgb-txt{flex-basis:60px}
+  .kgb-aus{width:34px;height:34px}
+  .k-gebiet-bar .btn-sm{padding:.3rem .5rem;gap:.3rem}
+  .gs-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
+  .gs-acts .btn{justify-content:center;padding-inline:.3rem;font-size:.82rem;gap:.25rem}
+  .gs-acts .btn .ico{width:15px;height:15px}
+  body.k-zeichnen #sec-karte .k-draw-bar{order:0;margin:0 0 .6rem}
+  body.k-zeichnen #k-filter{display:none}
+  .kdb-btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .kdb-btns .btn{justify-content:center;padding-inline:.5rem}
+  .kdb-btns .btn-save{margin-left:0}
+  .kdb-hilfe{font-size:.8rem}
 }
 @media (pointer:coarse){
   input,select,textarea{font-size:16px!important}
@@ -1187,7 +1256,7 @@ tr.tr-letter:hover{background:none}
 }
 /* Neue Bedienelemente nie mitdrucken (Druckteil oben bleibt unveraendert) */
 @media print{
-  .fab,#sec-start,#fcDialog,svg.ico,.e-actions,.kf-sheet-hd,.tab-sep{display:none!important}
+  .fab,#sec-start,#fcDialog,svg.ico,.e-actions,.kf-sheet-hd,.tab-sep,.k-gebiet-bar,#gebieteSheet{display:none!important}
 }
 </style>
 </head>
@@ -1235,6 +1304,7 @@ tr.tr-letter:hover{background:none}
   <symbol id="i-phonedev" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></symbol>
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5M4 4v4.5h4.5M12 8v4l3 2"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-2"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></symbol>
   <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
 </svg>
 <header class="hdr">
@@ -1677,9 +1747,9 @@ tr.tr-letter:hover{background:none}
         <div class="map-toolbar">
           <!-- Auf dem Handy eingeklappt, damit Karte und Tour gleich sichtbar sind (siehe karteInit) -->
           <details class="k-filter" id="k-filter" open>
-          <summary>Filter, Gebiet &amp; Startadresse <span class="k-filter-info" id="k-filter-info"></span></summary>
+          <summary>Filter und Startadresse <span class="k-filter-info" id="k-filter-info"></span></summary>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.6rem">
-            <div class="kf-sheet-hd"><b>Filter, Gebiet und Startadresse</b><button type="button" class="btn btn-save btn-sm" onclick="fcKarteFilterZu()"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Fertig</button></div>
+            <div class="kf-sheet-hd"><b>Filter und Startadresse</b><button type="button" class="btn btn-save btn-sm" onclick="fcKarteFilterZu()"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Fertig</button></div>
             <div class="fg" style="grid-column:1 / -1">
               <label for="k-search">Suche (Name, Stra&szlig;e, Ort, PLZ)</label>
               <input type="search" id="k-search" placeholder="z. B. Albers oder Wester" oninput="karteFilterGeaendert(400)">
@@ -1716,17 +1786,8 @@ tr.tr-letter:hover{background:none}
               </select>
             </div>
             <div class="fg" style="grid-column:1 / -1">
-              <label for="k-gebiet">Ortsteile</label>
-              <div id="k-orte" class="k-orte-box"></div>
-            </div>
-            <div class="fg" style="grid-column:1 / -1">
-              <label>Gebiet auf der Karte (nur Mitglieder darin kommen in die Route)</label>
-              <div class="k-gebiet-row">
-                <select id="k-gebiet" onchange="karteGebietWaehlen(this.value)"></select>
-                <button type="button" class="btn btn-navy" onclick="fcKarteFilterZu();karteGebietZeichnen()"><svg class="ico" aria-hidden="true"><use href="#i-area"/></svg>Gebiet zeichnen</button>
-                <button type="button" class="btn btn-clear" id="k-gebiet-save" onclick="karteGebietSpeichern()" title="Aktuelles Gebiet unter einem Namen speichern"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg>Speichern</button>
-                <button type="button" class="btn btn-clear" id="k-gebiet-del" onclick="karteGebietLoeschen()" title="Gespeichertes Gebiet l&ouml;schen"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>L&ouml;schen</button>
-              </div>
+              <label id="k-orte-lbl">Ortsteile</label>
+              <div id="k-orte" class="k-orte-box" role="group" aria-labelledby="k-orte-lbl"></div>
             </div>
             <div class="fg" style="grid-column:1 / -1">
               <label>Startadresse (deine eigene Adresse)</label>
@@ -1756,13 +1817,26 @@ tr.tr-letter:hover{background:none}
         <div class="map-progress" id="k-progress" style="display:none"><span style="width:0%"></span></div>
         <div id="k-offline-info" style="font-size:.78rem;color:var(--grey700);margin-top:.4rem"></div>
 
-        <div class="k-draw-bar" id="k-draw-bar">
-          <span class="txt" id="k-draw-txt">Tippe nacheinander die Eckpunkte des Gebiets auf die Karte.</span>
-          <button type="button" class="btn btn-clear" onclick="karteZeichnenZurueck()"><svg class="ico" aria-hidden="true"><use href="#i-undo"/></svg>Punkt zur&uuml;ck</button>
-          <button type="button" class="btn btn-clear" onclick="karteZeichnenAbbrechen()">Abbrechen</button>
-          <button type="button" class="btn btn-save" onclick="karteZeichnenFertig()"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Fertig</button>
+        <div class="k-draw-bar" id="k-draw-bar" role="region" aria-label="Gebiet zeichnen">
+          <div class="kdb-kopf"><b id="k-draw-titel">Neues Gebiet zeichnen</b><span id="k-draw-txt">Tippe auf die Karte, um den ersten Eckpunkt zu setzen.</span></div>
+          <div class="kdb-hilfe">Tippen: Punkt setzen &middot; Punkt ziehen: verschieben &middot; Punkt antippen: l&ouml;schen &middot; kleinen Kreis auf der Kante ziehen oder antippen: Punkt einf&uuml;gen</div>
+          <div class="kdb-btns">
+            <button type="button" class="btn btn-clear" id="k-draw-undo" onclick="karteZeichnenZurueck()"><svg class="ico" aria-hidden="true"><use href="#i-undo"/></svg>Schritt zur&uuml;ck</button>
+            <button type="button" class="btn btn-clear" id="k-draw-clear" onclick="karteZeichnenAlleWeg()"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>Alle Punkte weg</button>
+            <button type="button" class="btn btn-clear" onclick="karteZeichnenAbbrechen()"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>Abbrechen</button>
+            <button type="button" class="btn btn-save" onclick="karteZeichnenFertig()"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Fertig</button>
+          </div>
         </div>
         <div id="map" style="margin-top:.9rem"></div>
+        <!-- Gebiets-Leiste: wird beim Start der Karte als Leaflet-Steuerelement unten auf die Karte gesetzt -->
+        <div class="k-gebiet-bar" id="k-gebiet-bar">
+          <span class="kgb-ico"><svg class="ico" aria-hidden="true"><use href="#i-area"/></svg></span>
+          <span class="kgb-txt" id="kgb-txt"><b>Kein Gebiet</b><small>alle Adressen</small></span>
+          <button type="button" class="kgb-aus" id="kgb-aus" onclick="karteGebietAus()" aria-label="Gebiet ausschalten, wieder alle Adressen" title="Gebiet ausschalten, wieder alle Adressen"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+          <button type="button" class="btn btn-clear btn-sm" id="kgb-save" onclick="karteGebietSpeichernFrage(false)"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg><span>Speichern</span></button>
+          <button type="button" class="btn btn-clear btn-sm" onclick="karteGebieteOeffnen()"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg><span>Gebiete</span></button>
+          <button type="button" class="btn btn-save btn-sm" onclick="karteGebietNeu()" aria-label="Neues Gebiet zeichnen"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span class="kgb-kurz">Neu</span><span class="kgb-lang">Neues Gebiet</span></button>
+        </div>
 
         <div class="tour-list" id="tour-list" style="display:none">
           <div class="card-hd" style="border-radius:0">
@@ -1776,7 +1850,9 @@ tr.tr-letter:hover{background:none}
         <p class="k-help" style="margin-top:.9rem;font-size:.78rem;color:var(--grey700);line-height:1.55">
           <strong>So funktioniert's:</strong> Beim ersten Aufruf ruft die App f&uuml;r jede Adresse die OpenStreetMap-Geocoding-API auf (rund 1 Sekunde pro Adresse, einmaliger Vorgang &ndash; danach wird alles lokal gespeichert).
           Mit „Route berechnen" wird eine optimierte Reise-Reihenfolge ab deiner Startadresse berechnet, als Rundtour mit Rückweg nach Hause. Die Reihenfolge richtet sich nach den echten Fahrrad-Wegen (OpenStreetMap-Routing, es gehen nur Koordinaten raus); bei großen Touren dauert das beim ersten Mal bis zu einer Minute, danach ist sie gespeichert. Ohne Netz wird nach Luftlinie gerechnet.<br><br>
-          <strong>Gebiet markieren:</strong> Statt Adressen einzeln aus der Tour zu l&ouml;schen, tippe auf „Gebiet zeichnen“ und setze auf der Karte die Eckpunkte um das Verteilgebiet (mindestens 3). Mit „Fertig“ werden nur noch Mitglieder innerhalb dieser Fl&auml;che angezeigt und f&uuml;r die Route verwendet; die anderen Filter gelten zus&auml;tzlich. Mit „Speichern“ legst du das Gebiet unter einem Namen ab (z.&nbsp;B. „Brechte Nord“) und kannst es n&auml;chstes Jahr wieder ausw&auml;hlen. Hinweis: Nur geocodierte Adressen lassen sich einem Gebiet zuordnen.<br><br>
+          <strong>Gebiet und Route:</strong> Ein <em>Gebiet</em> ist eine Fl&auml;che auf der Karte (orange gestrichelt, mit Namen). Ist ein Gebiet aktiv, kommen nur die Mitglieder darin in die Route; die anderen Filter gelten zus&auml;tzlich. Die <em>Route</em> ist die Reihenfolge der Stopps (gr&uuml;ne Linie) und entsteht erst mit „Route berechnen“.
+          Gebiete steuerst du &uuml;ber die Leiste unten auf der Karte: „Gebiete“ zeigt alle gespeicherten mit Verwenden, Bearbeiten, Umbenennen und L&ouml;schen, „Neu“ zeichnet ein neues, das &#10005; schaltet das Gebiet aus.
+          Beim Zeichnen setzt ein Tippen auf die Karte einen Eckpunkt; einen Punkt ziehen verschiebt ihn, einen Punkt antippen bietet „Punkt l&ouml;schen“ an, und die kleinen Kreise auf den Kanten f&uuml;gen einen Punkt ein. Mit „Fertig“ vergibst du einen Namen. Hinweis: Nur geocodierte Adressen lassen sich einem Gebiet zuordnen.<br><br>
           <strong>Namen auf der Karte:</strong> Nach „Route berechnen“ steht neben jedem Stopp die Nummer und der Name. Die Namen erscheinen, sobald du nah genug heranzoomst (Stra&szlig;enebene), damit sie sich beim Herauszoomen nicht gegenseitig verdecken.<br><br>
           <strong>Unterwegs am Handy:</strong> Tippe in der <strong>Tour-Liste</strong> einen Eintrag an &ndash; Google Maps &ouml;ffnet sich mit Fahrrad-Navigation zu genau diesem Stopp. Wenn du da bist, zur&uuml;ck zur App, n&auml;chsten Eintrag tippen. Das ist der zuverl&auml;ssigste Weg, weil Name und Adresse direkt aus der App kommen.<br><br>
           <strong>Alternative – Komoot/OsmAnd</strong>: „GPX exportieren" l&auml;dt eine Datei runter, die du in eine Fahrrad-App importieren kannst &ndash; alle Stopps in einer Route. <strong>Komoot</strong> zeigt allerdings die Stopp-Namen nur unzuverl&auml;ssig; wenn du jeden Pin mit Namen auf der Karte sehen willst, ist <strong>OsmAnd</strong> (kostenlos, Open Source) die bessere Wahl.<br><br>
@@ -1983,12 +2059,35 @@ tr.tr-letter:hover{background:none}
   </div>
 </div>
 
+<!-- KARTE: GEBIETE VERWALTEN -->
+<div class="modal-bg" id="gebieteSheet" role="dialog" aria-modal="true" aria-labelledby="gs-title" onclick="if(event.target===this)karteGebieteSchliessen()">
+  <div class="modal" style="width:min(520px,100%)">
+    <div class="modal-hd">
+      <h3 id="gs-title">Gebiete</h3>
+      <button class="modal-close" onclick="karteGebieteSchliessen()" aria-label="Schließen">&#10005;</button>
+    </div>
+    <div class="modal-bd">
+      <p class="gs-info">Ein Gebiet ist eine Fl&auml;che auf der Karte. Ist eins aktiv, kommen nur die Mitglieder darin in die Route. Die Route selbst berechnest du danach mit „Route berechnen“.</p>
+      <div class="gs-list" id="gs-list"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-clear" onclick="karteGebieteSchliessen()">Schlie&szlig;en</button>
+      <button class="btn btn-save" onclick="karteGebietNeu()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Neues Gebiet zeichnen</button>
+    </div>
+  </div>
+</div>
+
 <!-- Eigener Rückfrage-Dialog (fcDialog) -->
 <div class="modal-bg" id="fcDialog" role="dialog" aria-modal="true" aria-labelledby="fcd-title" onclick="if(event.target===this)fcDialogSchliessen(null)">
   <div class="modal fc-dialog">
     <div class="fcd-ico" id="fcd-ico"></div>
     <h3 id="fcd-title"></h3>
     <p id="fcd-text"></p>
+    <div class="fg fcd-eingabe" id="fcd-eingabe" hidden>
+      <label for="fcd-input" id="fcd-input-lbl">Name</label>
+      <input type="text" id="fcd-input" maxlength="60" autocomplete="off" oninput="document.getElementById('fcd-fehler').textContent=''">
+      <div class="fcd-fehler" id="fcd-fehler" role="alert"></div>
+    </div>
     <div class="fcd-btns" id="fcd-btns"></div>
   </div>
 </div>
@@ -3461,8 +3560,8 @@ function karteFilterGeaendert(delay){
   karteFilterTimer = setTimeout(function(){ karteFilterTimer = null; karteRecalc(); }, delay || 0);
 }
 
-// Kurzinfo neben "Filter, Gebiet & Startadresse", damit man aktive Filter
-// auch im eingeklappten Zustand sieht
+// Kurzinfo neben "Filter und Startadresse", damit man aktive Filter
+// auch im eingeklappten Zustand sieht (das Gebiet zeigt seine eigene Leiste)
 function karteFilterInfo(){
   var el = document.getElementById('k-filter-info');
   if (!el) return;
@@ -3475,7 +3574,6 @@ function karteFilterInfo(){
   if (document.getElementById('k-helga').value) aktiv.push('Helga');
   var oc = karteState.orteChecked || {};
   if (Object.keys(oc).some(function(o){ return oc[o] === false; })) aktiv.push('Ortsteile');
-  if (karteState.gebiet) aktiv.push('Gebiet' + (karteState.gebiet.name ? ' „' + karteState.gebiet.name + '“' : ''));
   el.textContent = aktiv.length ? '(aktiv: ' + aktiv.join(', ') + ')' : '(keine)';
 }
 
@@ -3726,7 +3824,7 @@ function karteGebieteLaden(){
       karteState.gebiet = a;
     }
   } catch(e){}
-  karteGebietSelectRender();
+  karteGebietUiRender();
 }
 
 function karteGebieteSichern(){
@@ -3741,24 +3839,54 @@ function karteGebietAktivSichern(){
   } catch(e){}
 }
 
-function karteGebietSelectRender(){
-  var sel = document.getElementById('k-gebiet');
-  if (!sel) return;
+// Wie viele Mitglieder (mit Koordinaten) liegen in einem Gebiet?
+function karteGebietAnzahl(pts){
+  if (!Array.isArray(pts) || pts.length < 3) return 0;
+  return members.filter(function(m){ return m.lat && m.lng && kartePunktImGebiet(m.lat, m.lng, pts); }).length;
+}
+function karteGebietIndex(name){
+  return karteState.gebiete.findIndex(function(g){ return g.name === name; });
+}
+function karteMitgliederText(n){ return n + (n === 1 ? ' Mitglied' : ' Mitglieder'); }
+function karteGebieteSortieren(){
+  karteState.gebiete.sort(function(a,b){ return String(a.name).localeCompare(String(b.name), 'de'); });
+}
+
+// Gebiets-Leiste einmalig als Steuerelement unten auf die Karte setzen
+function karteGebietLeisteEinhaengen(){
+  if (!karteState.map || karteState.gebietCtl) return;
+  var el = document.getElementById('k-gebiet-bar');
+  if (!el) return;
+  var Leiste = L.Control.extend({ onAdd: function(){ return el; } });
+  karteState.gebietCtl = new Leiste({ position: 'bottomleft' }).addTo(karteState.map);
+  L.DomEvent.disableClickPropagation(el);
+  L.DomEvent.disableScrollPropagation(el);
+}
+
+// Leiste auf der Karte und (falls offen) die Gebiete-Liste auf den Stand bringen
+function karteGebietUiRender(){
+  karteGebietLeisteEinhaengen();
   var akt = karteState.gebiet;
-  var html = '<option value="">Kein Gebiet (alle Adressen)</option>';
-  if (akt && !akt.name) html += '<option value="__neu">Gezeichnetes Gebiet (nicht gespeichert)</option>';
-  karteState.gebiete.forEach(function(g, i){
-    html += '<option value="'+i+'">'+esc(g.name)+'</option>';
-  });
-  sel.innerHTML = html;
-  if (!akt) sel.value = '';
-  else if (!akt.name) sel.value = '__neu';
-  else {
-    var idx = karteState.gebiete.findIndex(function(g){ return g.name === akt.name; });
-    sel.value = idx >= 0 ? String(idx) : '';
+  var bar = document.getElementById('k-gebiet-bar');
+  var txt = document.getElementById('kgb-txt');
+  if (bar && txt) {
+    var titel, zeile, kurz;
+    if (!akt) { titel = 'Kein Gebiet'; zeile = kurz = 'alle Adressen'; }
+    else {
+      var n = karteGebietAnzahl(akt.pts);
+      titel = akt.name || 'Eingezeichnetes Gebiet';
+      zeile = (akt.name ? '' : 'nicht gespeichert · ') + karteMitgliederText(n);
+      kurz = (akt.name ? '' : 'ungespeichert · ') + n + ' Mitgl.';
+    }
+    bar.classList.toggle('aktiv', !!akt);
+    // Am Handy ist wenig Platz: dort die kurze Zeile zeigen
+    txt.innerHTML = '<b>' + esc(titel) + '</b><small><span class="kgb-lang">' + esc(zeile) + '</span><span class="kgb-kurz">' + esc(kurz) + '</span></small>';
+    txt.title = titel + ' – ' + zeile;
+    document.getElementById('kgb-aus').hidden = !akt;
+    document.getElementById('kgb-save').hidden = !(akt && !akt.name);
   }
-  document.getElementById('k-gebiet-save').disabled = !akt;
-  document.getElementById('k-gebiet-del').disabled = !(akt && akt.name);
+  var sh = document.getElementById('gebieteSheet');
+  if (sh && sh.classList.contains('open')) karteGebieteListeRender();
 }
 
 function karteGebietZeigen(){
@@ -3767,120 +3895,434 @@ function karteGebietZeigen(){
   karteState.gebietLayer = L.polygon(karteState.gebiet.pts, {
     color: '#C55A11', weight: 2, dashArray: '6 5', fillColor: '#C55A11', fillOpacity: 0.07, interactive: false
   }).addTo(karteState.map);
+  // Name mitten in die Flaeche schreiben, damit man Gebiet und Route unterscheidet
+  karteState.gebietLayer.bindTooltip(karteState.gebiet.name || 'Gebiet (nicht gespeichert)', {
+    permanent: true, direction: 'center', className: 'k-gebiet-label', interactive: false
+  });
 }
 
 function karteGebietSetzen(g){
   karteState.gebiet = g;
   karteGebietAktivSichern();
-  karteGebietSelectRender();
+  karteGebietUiRender();
   karteRecalc();
 }
 
-function karteGebietWaehlen(v){
-  if (v === '__neu') return;
-  if (v === '') { karteGebietSetzen(null); return; }
-  var g = karteState.gebiete[+v];
-  if (g) karteGebietSetzen({ name: g.name, pts: g.pts.slice() });
+// Ist gerade ein eingezeichnetes, NICHT gespeichertes Gebiet aktiv, vorher fragen,
+// ob es verworfen werden darf. Liefert ein Promise: true = weitermachen.
+function karteUngespeichertKlaeren(){
+  var akt = karteState.gebiet;
+  if (!akt || akt.name) return Promise.resolve(true);
+  return fcDialog({
+    titel: 'Eingezeichnetes Gebiet verwerfen?',
+    text: 'Das eingezeichnete Gebiet ist nicht gespeichert und geht dabei verloren.',
+    ico: 'area',
+    knoepfe: [{ text: 'Abbrechen', wert: null, stil: 's' },
+              { text: 'Verwerfen', wert: 'weg', stil: 'd', ico: 'trash' },
+              { text: 'Erst speichern', wert: 'save', stil: 'p', ico: 'save' }]
+  }).then(function(v){
+    if (v === 'save') { karteGebietSpeichernFrage(false); return false; }
+    return v === 'weg';
+  });
 }
 
-function karteGebietSpeichern(){
+// ✕ in der Leiste: Gebiet ausschalten, wieder alle Adressen
+function karteGebietAus(){
+  if (!karteState.gebiet) return;
+  karteUngespeichertKlaeren().then(function(ok){
+    if (!ok) return;
+    karteGebietSetzen(null);
+    toast('Gebiet aus – wieder alle Adressen');
+  });
+}
+
+// ── Gebiete-Liste (Blatt) ──
+function karteGebieteOeffnen(){
+  karteGebieteListeRender();
+  document.getElementById('gebieteSheet').classList.add('open');
+}
+function karteGebieteSchliessen(){
+  var sh = document.getElementById('gebieteSheet');
+  if (sh) sh.classList.remove('open');
+}
+
+function karteGebieteListeRender(){
+  var box = document.getElementById('gs-list');
+  if (!box) return;
+  var akt = karteState.gebiet;
+  var geo = members.some(function(m){ return m.lat && m.lng; });
+  var aktivBadge = '<span class="badge gs-aktiv">' + ico('check') + 'aktiv</span>';
+  var knopf = function(cls, onclick, icon, text){
+    return '<button type="button" class="btn ' + cls + ' btn-sm" onclick="' + onclick + '">' + (icon ? ico(icon) : '') + text + '</button>';
+  };
+  var html = '<div class="gs-row' + (!akt ? ' on' : '') + '">'
+    + '<div class="gs-main"><b>Alle Adressen</b><small>kein Gebiet – alle Mitglieder kommen in Frage</small></div>'
+    + (!akt ? aktivBadge : knopf('btn-clear', 'karteGebietVerwenden(-1)', '', 'Verwenden'))
+    + '</div>';
+  if (akt && !akt.name) {
+    html += '<div class="gs-row on">'
+      + '<div class="gs-main"><b>Eingezeichnetes Gebiet</b><small>nicht gespeichert · ' + karteMitgliederText(karteGebietAnzahl(akt.pts)) + '</small></div>'
+      + aktivBadge
+      + '<div class="gs-acts">'
+      + knopf('btn-save', 'karteGebietSpeichernFrage(false)', 'save', 'Speichern')
+      + knopf('btn-clear', 'karteGebietBearbeiten(-1)', 'edit', 'Bearbeiten')
+      + knopf('btn-clear gs-del', 'karteGebietAus()', 'trash', 'Verwerfen')
+      + '</div></div>';
+  }
+  karteState.gebiete.forEach(function(g, i){
+    var on = !!(akt && akt.name && akt.name === g.name);
+    var pts = Array.isArray(g.pts) ? g.pts : [];
+    html += '<div class="gs-row' + (on ? ' on' : '') + '">'
+      + '<div class="gs-main"><b>' + esc(g.name) + '</b><small>' + (geo ? karteMitgliederText(karteGebietAnzahl(pts)) : pts.length + ' Eckpunkte') + '</small></div>'
+      + (on ? aktivBadge : knopf('btn-clear', 'karteGebietVerwenden(' + i + ')', '', 'Verwenden'))
+      + '<div class="gs-acts">'
+      + knopf('btn-clear', 'karteGebietBearbeiten(' + i + ')', 'edit', 'Bearbeiten')
+      + knopf('btn-clear', 'karteGebietUmbenennen(' + i + ')', 'text', 'Umbenennen')
+      + knopf('btn-clear gs-del', 'karteGebietLoeschenFrage(' + i + ')', 'trash', 'Löschen')
+      + '</div></div>';
+  });
+  if (!karteState.gebiete.length) html += '<p class="gs-leer">Noch kein Gebiet gespeichert. Mit „Neues Gebiet zeichnen“ legst du eins an.</p>';
+  box.innerHTML = html;
+}
+
+function karteGebietVerwenden(i){
+  var g = i >= 0 ? karteState.gebiete[i] : null;
+  if (i >= 0 && !g) return;
+  var name = g ? g.name : null;
+  karteUngespeichertKlaeren().then(function(ok){
+    if (!ok) return;
+    karteGebieteSchliessen();
+    if (name === null) { karteGebietSetzen(null); toast('Kein Gebiet – alle Adressen'); return; }
+    var j = karteGebietIndex(name);
+    if (j < 0) { toast('Das Gebiet gibt es nicht mehr', true); return; }
+    var gg = karteState.gebiete[j];
+    karteGebietSetzen({ name: gg.name, pts: gg.pts.slice() });
+    toast('Gebiet „' + gg.name + '“ aktiv: ' + karteMitgliederText(karteGebietAnzahl(gg.pts)));
+  });
+}
+
+function karteGebietNeu(){
+  karteGebieteSchliessen();
+  fcKarteFilterZu();
+  karteGebietZeichnen();
+}
+
+// i = Index in der Liste, -1 = das eingezeichnete (nicht gespeicherte) Gebiet
+function karteGebietBearbeiten(i){
+  var g = i < 0 ? karteState.gebiet : karteState.gebiete[i];
+  if (!g || !Array.isArray(g.pts)) return;
+  karteGebieteSchliessen();
+  fcKarteFilterZu();
+  karteGebietZeichnen({ pts: g.pts, edit: { name: i < 0 ? '' : g.name } });
+}
+
+function karteGebietUmbenennen(i){
+  var g = karteState.gebiete[i];
+  if (!g) return;
+  var alt = g.name;
+  fcDialog({
+    titel: 'Gebiet umbenennen', ico: 'edit',
+    eingabe: { label: 'Neuer Name', wert: alt, platzhalter: 'z. B. Brechte Nord' },
+    knoepfe: [{ text: 'Abbrechen', wert: null, stil: 's' }, { text: 'Umbenennen', wert: 'ok', stil: 'p', ico: 'check', brauchtText: true }]
+  }).then(function(r){
+    if (!r || r.wert !== 'ok' || r.text === alt) return;
+    var neuName = r.text;
+    var idx = karteGebietIndex(alt);
+    if (idx < 0) { toast('Das Gebiet gibt es nicht mehr', true); return; }
+    if (karteGebietIndex(neuName) >= 0) { toast('Ein Gebiet „' + neuName + '“ gibt es schon – bitte einen anderen Namen wählen', true); return; }
+    var kopie = JSON.parse(JSON.stringify(karteState.gebiete[idx]));
+    kopie.name = neuName;
+    karteState.gebiete[idx] = kopie;
+    karteGebieteSortieren();
+    karteGebieteSichern();
+    if (karteState.gebiet && karteState.gebiet.name === alt) {
+      karteState.gebiet = { name: neuName, pts: karteState.gebiet.pts.slice() };
+      karteGebietAktivSichern();
+      karteGebietZeigen();
+    }
+    karteGebietUiRender();
+    toast('Umbenannt in „' + neuName + '“');
+  });
+}
+
+function karteGebietLoeschenFrage(i){
+  var g = karteState.gebiete[i];
+  if (!g) return;
+  var name = g.name;
+  fcDialog({
+    titel: 'Gebiet „' + name + '“ löschen?',
+    text: 'Nur die Fläche wird entfernt, Mitglieder und Adressen bleiben unverändert. Das Gebiet verschwindet auch auf deinen anderen Geräten.',
+    gefahr: true, ico: 'trash',
+    knoepfe: [{ text: 'Abbrechen', wert: false, stil: 's' }, { text: 'Löschen', wert: true, stil: 'd', ico: 'trash' }]
+  }).then(function(ok){
+    if (!ok) return;
+    karteState.gebiete = karteState.gebiete.filter(function(x){ return x.name !== name; });
+    karteGebieteSichern();
+    if (karteState.gebiet && karteState.gebiet.name === name) karteGebietSetzen(null);
+    else karteGebietUiRender();
+    toast('Gebiet „' + name + '“ gelöscht');
+  });
+}
+
+// Aktives Gebiet unter einem Namen speichern. nachZeichnen: direkt nach „Fertig“
+function karteGebietSpeichernFrage(nachZeichnen){
   var akt = karteState.gebiet;
   if (!akt) { toast('Erst ein Gebiet zeichnen', true); return; }
-  var name = prompt('Name für dieses Gebiet (z.B. "Brechte Nord"):', akt.name || '');
-  if (name === null) return;
-  name = name.trim();
-  if (!name) { toast('Bitte einen Namen eingeben', true); return; }
-  var idx = karteState.gebiete.findIndex(function(g){ return g.name === name; });
-  if (idx >= 0 && name !== akt.name && !confirm('Ein Gebiet "'+name+'" gibt es schon. Überschreiben?')) return;
-  var neu = { name: name, pts: akt.pts.slice() };
-  if (idx >= 0) karteState.gebiete[idx] = neu; else karteState.gebiete.push(neu);
-  karteState.gebiete.sort(function(a,b){ return a.name.localeCompare(b.name, 'de'); });
-  karteGebieteSichern();
-  karteState.gebiet = { name: name, pts: neu.pts.slice() };
-  karteGebietAktivSichern();
-  karteGebietSelectRender();
-  toast('Gebiet "'+name+'" gespeichert');
+  var n = karteGebietAnzahl(akt.pts);
+  fcDialog({
+    titel: 'Gebiet speichern', ico: 'area',
+    text: karteMitgliederText(n) + ' im Gebiet. Mit einem Namen findest du es später unter „Gebiete“ wieder' + (nachZeichnen ? ' – oder du verwendest es nur jetzt.' : '.'),
+    eingabe: { label: 'Name des Gebiets', wert: akt.name || '', platzhalter: 'z. B. Brechte Nord' },
+    knoepfe: [{ text: nachZeichnen ? 'Nur jetzt verwenden' : 'Abbrechen', wert: null, stil: 's' },
+              { text: 'Speichern', wert: 'save', stil: 'p', ico: 'save', brauchtText: true }]
+  }).then(function(r){
+    if (!r || r.wert !== 'save') {
+      if (nachZeichnen) toast('Gebiet aktiv, nicht gespeichert: ' + karteMitgliederText(n));
+      return;
+    }
+    karteGebietSpeichernUnter(r.text);
+  });
 }
 
-function karteGebietLoeschen(){
+function karteGebietSpeichernUnter(name){
   var akt = karteState.gebiet;
-  if (!akt || !akt.name) return;
-  if (!confirm('Gespeichertes Gebiet "'+akt.name+'" löschen?')) return;
-  karteState.gebiete = karteState.gebiete.filter(function(g){ return g.name !== akt.name; });
-  karteGebieteSichern();
-  karteGebietSetzen(null);
-  toast('Gebiet gelöscht');
+  if (!akt) return;
+  var idx = karteGebietIndex(name);
+  var frage = (idx >= 0 && name !== akt.name)
+    ? fcDialog({
+        titel: 'Name schon vergeben',
+        text: 'Ein Gebiet „' + name + '“ gibt es schon. Soll es durch dieses ersetzt werden?',
+        gefahr: true, ico: 'alert',
+        knoepfe: [{ text: 'Abbrechen', wert: false, stil: 's' }, { text: 'Ersetzen', wert: true, stil: 'd' }]
+      })
+    : Promise.resolve(true);
+  frage.then(function(ok){
+    if (!ok) { toast('Nicht gespeichert – das Gebiet bleibt aktiv'); return; }
+    var neu = { name: name, pts: akt.pts.slice() };
+    var j = karteGebietIndex(name);
+    if (j >= 0) karteState.gebiete[j] = neu; else karteState.gebiete.push(neu);
+    karteGebieteSortieren();
+    karteGebieteSichern();
+    karteState.gebiet = { name: name, pts: neu.pts.slice() };
+    karteGebietAktivSichern();
+    karteGebietZeigen();
+    karteGebietUiRender();
+    toast('Gebiet „' + name + '“ gespeichert');
+  });
 }
 
-function karteGebietZeichnen(){
+// ── Zeichnen und Korrigieren ──
+// opts.pts: vorhandene Eckpunkte (Bearbeiten), opts.edit: { name } des bearbeiteten Gebiets
+function karteGebietZeichnen(opts){
+  opts = opts || {};
   if (!karteState.map) { toast('Karte noch nicht geladen', true); return; }
   if (karteState.draw) return;
-  karteState.draw = { pts: [], layer: L.layerGroup().addTo(karteState.map) };
-  karteState.map.closePopup();
-  karteState.map.doubleClickZoom.disable();
-  karteState.map.on('click', karteZeichnenKlick);
+  var map = karteState.map;
+  karteState.draw = {
+    pts: (opts.pts || []).map(function(p){ return [p[0], p[1]]; }),
+    layer: L.layerGroup().addTo(map), poly: null, sel: null, dragIdx: null,
+    hist: [], edit: opts.edit || null, barH: 0
+  };
+  map.closePopup();
+  map.doubleClickZoom.disable();
+  map.on('click', karteZeichnenKlick);
   document.getElementById('map').classList.add('drawing');
   document.getElementById('k-draw-bar').classList.add('on');
+  document.body.classList.add('k-zeichnen');
+  var ed = karteState.draw.edit;
+  document.getElementById('k-draw-titel').textContent = ed ? 'Gebiet bearbeiten' + (ed.name ? ': ' + ed.name : '') : 'Neues Gebiet zeichnen';
   karteGebietZeigen();
   karteZeichnenUpdate();
-  document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  karteZeichnenPlatz(true);
+  window.addEventListener('resize', karteZeichnenResize);
+  if (karteState.draw.pts.length >= 3) map.fitBounds(L.latLngBounds(karteState.draw.pts).pad(0.15));
+}
+
+// Am Handy Karte und Zeichen-Leiste gemeinsam zwischen Kopfzeile und unterer Leiste zeigen
+function karteZeichnenPlatz(scrollen){
+  var d = karteState.draw;
+  if (!d) return;
+  var mapEl = document.getElementById('map'), bar = document.getElementById('k-draw-bar');
+  var hdr = document.querySelector('.hdr');
+  var hdrH = hdr ? hdr.getBoundingClientRect().height : 0;
+  d.barH = bar.offsetHeight;
+  if (window.matchMedia('(max-width:700px)').matches) {
+    var nav = document.querySelector('.bottom-nav');
+    var navTop = (nav && getComputedStyle(nav).display !== 'none') ? nav.getBoundingClientRect().top : window.innerHeight;
+    mapEl.style.height = Math.max(220, Math.round(navTop - hdrH - d.barH - 26)) + 'px';
+    mapEl.style.minHeight = '0';
+  } else {
+    mapEl.style.height = '';
+    mapEl.style.minHeight = '';
+  }
+  karteState.map.invalidateSize();
+  if (scrollen) {
+    var ziel = bar.getBoundingClientRect().top + window.scrollY - hdrH - 10;
+    window.scrollTo({ top: Math.max(0, ziel), behavior: 'smooth' });
+  }
+}
+function karteZeichnenResize(){
+  clearTimeout(karteZeichnenResize.t);
+  karteZeichnenResize.t = setTimeout(function(){ karteZeichnenPlatz(false); }, 150);
+}
+
+// Stand vor jeder Aenderung merken (fuer „Schritt zurück“)
+function karteZeichnenMerken(){
+  var d = karteState.draw;
+  if (!d) return;
+  d.hist.push(d.pts.map(function(p){ return [p[0], p[1]]; }));
+  if (d.hist.length > 100) d.hist.shift();
 }
 
 function karteZeichnenKlick(e){
-  karteState.draw.pts.push([e.latlng.lat, e.latlng.lng]);
+  var d = karteState.draw;
+  if (!d) return;
+  // Ist ein Punkt ausgewaehlt, waehlt ein Tippen auf die Karte ihn nur ab
+  if (d.sel !== null) { d.sel = null; karteZeichnenUpdate(); return; }
+  karteZeichnenMerken();
+  d.pts.push([e.latlng.lat, e.latlng.lng]);
   karteZeichnenUpdate();
+}
+
+function karteZeichnenIcon(cls, size){
+  return L.divIcon({ className: cls, html: '<span></span>', iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
 }
 
 function karteZeichnenUpdate(){
   var d = karteState.draw;
+  if (!d) return;
+  var map = karteState.map;
   d.layer.clearLayers();
-  if (d.pts.length >= 2) {
-    L.polygon(d.pts, { color: '#C55A11', weight: 2, fillColor: '#C55A11', fillOpacity: 0.12, interactive: false }).addTo(d.layer);
-  }
-  d.pts.forEach(function(p){
-    L.marker(p, { interactive: false, icon: L.divIcon({ className: '', html: '<div class="draw-pt-icon"></div>', iconSize: [14,14], iconAnchor: [7,7] }) }).addTo(d.layer);
-  });
+  d.poly = null;
   var n = d.pts.length;
-  var txt = n === 0 ? 'Tippe nacheinander die Eckpunkte des Gebiets auf die Karte.'
-    : n < 3 ? n + ' Punkt' + (n === 1 ? '' : 'e') + ' gesetzt, mindestens 3 nötig.'
-    : n + ' Punkte gesetzt. Weitere Punkte setzen oder „Fertig“ tippen.';
-  if (n >= 3) {
-    var drin = members.filter(function(m){ return m.lat && m.lng && kartePunktImGebiet(m.lat, m.lng, d.pts); }).length;
-    txt += ' (' + drin + ' Mitglieder im Gebiet)';
+  if (n >= 2) {
+    d.poly = L.polygon(d.pts, { color: '#C55A11', weight: 2, fillColor: '#C55A11', fillOpacity: 0.12, interactive: false }).addTo(d.layer);
   }
+  // Kleine Kreise auf den Kanten: antippen oder ziehen fuegt dort einen Punkt ein
+  var kanten = n >= 3 ? n : (n === 2 ? 1 : 0);
+  for (var k = 0; k < kanten; k++) (function(i){
+    var a = d.pts[i], b = d.pts[(i + 1) % n];
+    var mitte = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    var mk = L.marker(mitte, { draggable: true, keyboard: false, title: 'Punkt einfügen', icon: karteZeichnenIcon('k-draw-mid', 28) }).addTo(d.layer);
+    mk.on('click', function(){ karteZeichnenMerken(); d.sel = null; d.pts.splice(i + 1, 0, mitte); karteZeichnenUpdate(); });
+    mk.on('dragstart', function(){ karteZeichnenMerken(); d.sel = null; map.closePopup(); d.pts.splice(i + 1, 0, mitte.slice()); d.dragIdx = i + 1; });
+    mk.on('drag', function(ev){ var ll = ev.target.getLatLng(); d.pts[d.dragIdx] = [ll.lat, ll.lng]; if (d.poly) d.poly.setLatLngs(d.pts); });
+    mk.on('dragend', function(){ d.dragIdx = null; karteZeichnenUpdate(); });
+  })(k);
+  // Eckpunkte: ziehen = verschieben, antippen = auswaehlen (dann „Punkt löschen“)
+  d.pts.forEach(function(p, i){
+    var mk = L.marker(p, {
+      draggable: true, keyboard: false, zIndexOffset: 1000,
+      title: 'Punkt ' + (i + 1) + ': ziehen zum Verschieben, antippen zum Löschen',
+      icon: karteZeichnenIcon('k-draw-pt' + (d.sel === i ? ' sel' : ''), 32)
+    }).addTo(d.layer);
+    mk.on('dragstart', function(){ karteZeichnenMerken(); if (d.sel !== null) { d.sel = null; map.closePopup(); } });
+    mk.on('drag', function(ev){ var ll = ev.target.getLatLng(); d.pts[i] = [ll.lat, ll.lng]; if (d.poly) d.poly.setLatLngs(d.pts); });
+    mk.on('dragend', function(){ karteZeichnenUpdate(); });
+    mk.on('click', function(){ d.sel = (d.sel === i ? null : i); karteZeichnenUpdate(); });
+  });
+  if (d.sel !== null && d.pts[d.sel]) {
+    L.popup({ closeButton: false, autoPan: false, offset: [0, -12], className: 'k-draw-pop' })
+      .setLatLng(d.pts[d.sel])
+      .setContent('<button type="button" class="btn btn-danger-fill btn-sm" onclick="karteZeichnenPunktLoeschen()">' + ico('trash') + 'Punkt löschen</button>')
+      .openOn(map);
+  } else {
+    map.closePopup();
+  }
+  var txt;
+  if (d.sel !== null) txt = 'Punkt ' + (d.sel + 1) + ' ausgewählt – „Punkt löschen“ antippen oder auf die Karte tippen zum Abwählen.';
+  else if (n === 0) txt = 'Tippe auf die Karte, um den ersten Eckpunkt zu setzen.';
+  else if (n < 3) txt = n + ' Punkt' + (n === 1 ? '' : 'e') + ' gesetzt – mindestens 3 nötig.';
+  else txt = n + ' Punkte · ' + karteMitgliederText(karteGebietAnzahl(d.pts)) + ' im Gebiet';
   document.getElementById('k-draw-txt').textContent = txt;
+  document.getElementById('k-draw-undo').disabled = !d.hist.length;
+  document.getElementById('k-draw-clear').disabled = !n;
+  // Hoehe der Leiste geaendert (mehr/weniger Text) -> Karte am Handy nachziehen
+  if (d.barH && document.getElementById('k-draw-bar').offsetHeight !== d.barH) karteZeichnenPlatz(false);
 }
 
-function karteZeichnenZurueck(){
-  if (!karteState.draw) return;
-  karteState.draw.pts.pop();
+function karteZeichnenPunktLoeschen(){
+  var d = karteState.draw;
+  if (!d || d.sel === null) return;
+  karteZeichnenMerken();
+  d.pts.splice(d.sel, 1);
+  d.sel = null;
   karteZeichnenUpdate();
+}
+
+// „Schritt zurück“: letzte Aenderung (setzen, verschieben, einfuegen, loeschen) zuruecknehmen
+function karteZeichnenZurueck(){
+  var d = karteState.draw;
+  if (!d || !d.hist.length) return;
+  d.pts = d.hist.pop();
+  d.sel = null;
+  karteZeichnenUpdate();
+}
+
+function karteZeichnenAlleWeg(){
+  var d = karteState.draw;
+  if (!d || !d.pts.length) return;
+  karteZeichnenMerken();
+  d.pts = [];
+  d.sel = null;
+  karteZeichnenUpdate();
+  toast('Alle Punkte entfernt – „Schritt zurück“ holt sie wieder');
 }
 
 function karteZeichnenEnde(){
   var d = karteState.draw;
   if (!d) return;
-  karteState.map.removeLayer(d.layer);
-  karteState.map.off('click', karteZeichnenKlick);
-  karteState.map.doubleClickZoom.enable();
+  var map = karteState.map;
+  map.closePopup();
+  map.removeLayer(d.layer);
+  map.off('click', karteZeichnenKlick);
+  map.doubleClickZoom.enable();
   karteState.draw = null;
-  document.getElementById('map').classList.remove('drawing');
+  window.removeEventListener('resize', karteZeichnenResize);
+  var mapEl = document.getElementById('map');
+  mapEl.classList.remove('drawing');
+  mapEl.style.height = '';
+  mapEl.style.minHeight = '';
   document.getElementById('k-draw-bar').classList.remove('on');
+  document.body.classList.remove('k-zeichnen');
+  map.invalidateSize();
 }
 
 function karteZeichnenAbbrechen(){
-  karteZeichnenEnde();
-  karteGebietZeigen();
+  var d = karteState.draw;
+  if (!d) return;
+  var beenden = function(){ karteZeichnenEnde(); karteGebietZeigen(); };
+  if (!d.hist.length) { beenden(); return; }
+  fcDialog({
+    titel: 'Zeichnen abbrechen?',
+    text: d.edit && d.edit.name
+      ? 'Deine Änderungen an „' + d.edit.name + '“ gehen verloren. Das gespeicherte Gebiet bleibt, wie es war.'
+      : 'Die gesetzten Punkte gehen verloren.',
+    ico: 'alert',
+    knoepfe: [{ text: 'Weiterzeichnen', wert: false, stil: 's' }, { text: 'Verwerfen', wert: true, stil: 'd' }]
+  }).then(function(ok){ if (ok && karteState.draw === d) beenden(); });
 }
 
 function karteZeichnenFertig(){
   var d = karteState.draw;
   if (!d) return;
   if (d.pts.length < 3) { toast('Mindestens 3 Punkte setzen', true); return; }
-  var pts = d.pts.slice();
+  var pts = d.pts.map(function(p){ return [p[0], p[1]]; }), ed = d.edit;
   karteZeichnenEnde();
+  if (ed && ed.name) {
+    // Gespeichertes Gebiet bearbeitet: unter demselben Namen zurueckspeichern
+    var i = karteGebietIndex(ed.name);
+    var neu = i >= 0 ? JSON.parse(JSON.stringify(karteState.gebiete[i])) : { name: ed.name };
+    neu.pts = pts;
+    if (i >= 0) karteState.gebiete[i] = neu; else { karteState.gebiete.push(neu); karteGebieteSortieren(); }
+    karteGebieteSichern();
+    karteGebietSetzen({ name: ed.name, pts: pts.slice() });
+    toast('Gebiet „' + ed.name + '“ gespeichert: ' + karteMitgliederText(karteGebietAnzahl(pts)));
+    return;
+  }
+  // Neu (oder ungespeichertes bearbeitet): sofort aktiv, dann nach Namen fragen
   karteGebietSetzen({ name: '', pts: pts });
-  toast('Gebiet aktiv: ' + karteState.filtered.filter(function(m){ return m.lat && m.lng; }).length + ' Adressen. Mit „Speichern“ für später ablegen.');
+  karteGebietSpeichernFrage(true);
 }
 
 function karteSleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
@@ -4139,7 +4581,7 @@ function karteCalcRoute(opts){
   var totalKm = tourTotalKm(tour.concat([start]));
   if (karteState.routeLayer) karteState.map.removeLayer(karteState.routeLayer);
   var latlngs = tour.map(function(p){ return [p.lat, p.lng]; });
-  karteState.routeLayer = L.polyline(latlngs, { color: '#1F4E79', weight: 4, opacity: 0.7 }).addTo(karteState.map);
+  karteState.routeLayer = L.polyline(latlngs, { color: '#267653', weight: 4, opacity: 0.75 }).addTo(karteState.map);
   karteState.markers.forEach(function(mk){ karteState.map.removeLayer(mk); });
   karteState.markers = [];
   var startMk = L.marker([start.lat, start.lng], {
@@ -4351,7 +4793,7 @@ function karteRoadSig(tour){
 function karteRoadAnwenden(rr, gespeichert){
   karteState.roadRoute = rr;
   if (karteState.routeLayer) karteState.map.removeLayer(karteState.routeLayer);
-  karteState.routeLayer = L.polyline(rr.coords, { color: '#1F4E79', weight: 4, opacity: 0.75 }).addTo(karteState.map);
+  karteState.routeLayer = L.polyline(rr.coords, { color: '#267653', weight: 4, opacity: 0.8 }).addTo(karteState.map);
   document.getElementById('k-stat-km').textContent = rr.km.toFixed(1);
   var art = document.getElementById('k-stat-km-art');
   if (art) art.textContent = 'mit dem Fahrrad, inkl. Rückweg' + (gespeichert ? ' (gespeichert)' : '');
@@ -6018,17 +6460,31 @@ function fcDialog(o){
     ic.className='fcd-ico'+(o.gefahr?' danger':''); ic.innerHTML=ico(o.ico||(o.gefahr?'alert':'info'));
     document.getElementById('fcd-title').textContent=o.titel||'';
     document.getElementById('fcd-text').textContent=o.text||'';
+    // Optionales Eingabefeld (z. B. Name eines Gebiets). Dann liefert der Dialog {wert, text}.
+    var ein=document.getElementById('fcd-eingabe'), inp=document.getElementById('fcd-input');
+    document.getElementById('fcd-fehler').textContent='';
+    ein.hidden=!o.eingabe;
+    if(o.eingabe){
+      document.getElementById('fcd-input-lbl').textContent=o.eingabe.label||'Name';
+      inp.value=o.eingabe.wert||''; inp.placeholder=o.eingabe.platzhalter||'';
+    }
     var box=document.getElementById('fcd-btns'); box.innerHTML='';
     (o.knoepfe||[]).forEach(function(k){
       var b=document.createElement('button'); b.type='button';
       b.className='btn '+(k.stil==='p'?'btn-save':(k.stil==='d'?'btn-danger-fill':'btn-clear'));
       b.innerHTML=(k.ico?ico(k.ico):'')+'<span></span>'; b.lastChild.textContent=k.text;
-      b.onclick=function(){ fcDialogSchliessen(k.wert); };
+      if(k.stil==='p') b.setAttribute('data-haupt','1');
+      b.onclick=function(){
+        if(!o.eingabe){ fcDialogSchliessen(k.wert); return; }
+        var t=inp.value.trim();
+        if(k.brauchtText && !t){ document.getElementById('fcd-fehler').textContent=o.eingabe.fehler||'Bitte einen Namen eingeben'; inp.focus(); return; }
+        fcDialogSchliessen({wert:k.wert, text:t});
+      };
       box.appendChild(b);
     });
     document.getElementById('fcDialog').classList.add('open');
-    var erster=box.querySelector('.btn-clear')||box.firstChild;
-    if(erster) setTimeout(function(){ erster.focus(); },40);
+    var erster=o.eingabe?inp:(box.querySelector('.btn-clear')||box.firstChild);
+    if(erster) setTimeout(function(){ erster.focus(); if(o.eingabe) inp.select(); },40);
   });
 }
 function fcDialogSchliessen(v){
@@ -6057,6 +6513,7 @@ document.addEventListener('keydown', function(e){
   var offen=function(id){ var el=document.getElementById(id); return el && el.classList.contains('open'); };
   if(e.key==='Escape'){
     if(offen('fcDialog')){ fcDialogSchliessen(null); return; }
+    if(offen('gebieteSheet')){ karteGebieteSchliessen(); return; }
     if(offen('moreSheet')){ closeMoreSheet(); return; }
     if(offen('kingModal')){ closeKingModal(); return; }
     if(offen('syncModal')){ closeSyncModal(); return; }
@@ -6067,7 +6524,11 @@ document.addEventListener('keydown', function(e){
     return;
   }
   if(e.key==='Enter' && e.target && e.target.tagName==='INPUT' && !e.isComposing){
-    if(offen('fcDialog')) return;
+    if(offen('fcDialog')){
+      // Enter im Namensfeld = Hauptknopf (z. B. „Speichern“)
+      if(e.target.id==='fcd-input'){ e.preventDefault(); var h=document.querySelector('#fcd-btns [data-haupt]'); if(h) h.click(); }
+      return;
+    }
     if(offen('editModal') && e.target.closest('#editModal')){ e.preventDefault(); saveEdit(); }
     else if(offen('kingModal') && e.target.closest('#kingModal')){ e.preventDefault(); saveKingEdit(); }
   }
