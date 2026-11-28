@@ -3157,7 +3157,8 @@ function toast(msg,err){
   t.lastChild.textContent=text;
   setTimeout(function(){t.classList.add('show');},10);
   setTimeout(function(){t.classList.remove('show');},3200);
-  if(ok && navigator.vibrate){ try{ navigator.vibrate(10); }catch(e){} }
+  // Kurzes Antippen-Gefuehl (nur Android; erst nach einer Beruehrung erlaubt)
+  if(ok && navigator.vibrate && window.matchMedia('(pointer:coarse)').matches && (!navigator.userActivation || navigator.userActivation.hasBeenActive)){ try{ navigator.vibrate(10); }catch(e){} }
 }
 
 function esc(s){
