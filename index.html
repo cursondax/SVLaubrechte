@@ -3573,6 +3573,13 @@ function karteLoadGeocache(){
   if (savedCoord) { try { karteState.startCoord = JSON.parse(savedCoord); } catch(e){} }
   try { karteState.excluded = JSON.parse(localStorage.getItem('sgO_excluded')||'{}'); }
   catch(e){ karteState.excluded = {}; }
+  // Der Server (PHP) liefert eine leere Liste als [] statt {}. In ein Array
+  // geschriebene Eintraege gehen bei JSON.stringify verloren -> immer Objekt.
+  if (!karteState.excluded || typeof karteState.excluded !== 'object' || Array.isArray(karteState.excluded)) {
+    var exAlt = karteState.excluded;
+    karteState.excluded = {};
+    if (Array.isArray(exAlt)) Object.keys(exAlt).forEach(function(k){ if (isNaN(k)) karteState.excluded[k] = true; });
+  }
   try { karteState.erledigt = JSON.parse(localStorage.getItem('sgO_erledigt')||'{}') || {}; }
   catch(e){ karteState.erledigt = {}; }
   karteGebieteLaden();
