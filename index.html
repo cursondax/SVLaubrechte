@@ -1236,6 +1236,31 @@ tr.tr-letter:hover{background:none}
 .badge.tags-mob{display:none}
 .modal-hd,.modal-ft{background:var(--surface)}
 @media (max-width:700px){#tbody .badge.tags-mob{display:inline-flex}}
+/* Navigation beim Scrollen angeheftet (PC, Tablet, Handy quer). Höhen misst fcStapelMessen() */
+.fc-navband{display:none}
+@media (min-width:701px){
+  .tabs{position:sticky;top:calc(var(--fc-hdr-h,64px) + 8px);z-index:90}
+  /* Glasstreifen hinter den angehefteten Leisten, damit keine Zeilen durch die Lücken blitzen */
+  .fc-navband{display:block;position:fixed;left:0;right:0;top:var(--fc-hdr-h,64px);height:calc(var(--fc-tabs-h,56px) + 16px);z-index:75;pointer-events:none;background:var(--g2);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 10px 30px -22px rgba(14,30,20,.45);opacity:0;transition:opacity .2s}
+  body.nav-haengt .fc-navband{opacity:1}
+}
+/* Suchzeile der Mitgliederliste nur bei genug Bildschirmhöhe anheften (nicht am quer gehaltenen Handy) */
+@media (min-width:701px) and (min-height:600px){
+  #sec-uebersicht .toolbar{position:sticky;top:calc(var(--fc-hdr-h,64px) + var(--fc-tabs-h,56px) + 16px);z-index:80;padding:.5rem;border-radius:18px;background:var(--g2);border:1px solid var(--edge);box-shadow:var(--sh2);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}
+  #rcnt{padding-right:.4rem}
+  body.nav-haengt[data-tab="uebersicht"] .fc-navband{height:calc(var(--fc-tabs-h,56px) + var(--fc-tb-h,64px) + 16px)}
+}
+/* Spaltenköpfe nur anheften, wenn die Tabelle ohne seitliches Scrollen passt (Klasse setzt fcTabelleKopf) */
+@media (min-width:1100px) and (min-height:600px){
+  #sec-uebersicht .tbl-wrap.kopf-fest{overflow:visible}
+  #sec-uebersicht .tbl-wrap.kopf-fest thead th{top:calc(var(--fc-hdr-h,64px) + var(--fc-tabs-h,56px) + var(--fc-tb-h,64px) + 16px);z-index:5}
+}
+/* „Nach oben“-Knopf in der Mitgliederliste */
+.fc-hoch{position:fixed;right:max(1.5rem,env(safe-area-inset-right,0px));bottom:1.5rem;z-index:185;display:grid;place-items:center;width:48px;height:48px;border-radius:16px;border:1px solid var(--edge);background:var(--g3);color:var(--accent);box-shadow:var(--sh2);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);cursor:pointer;opacity:0;transform:translateY(10px) scale(.9);pointer-events:none;transition:opacity .25s var(--ease-std),transform .35s var(--spring)}
+.fc-hoch.on{opacity:1;transform:none;pointer-events:auto}
+.fc-hoch .ico{width:24px;height:24px;stroke-width:2.2}
+body:not([data-tab="uebersicht"]) .fc-hoch{display:none}
+@media (max-width:700px){.fc-hoch{right:max(20px,env(safe-area-inset-right,0px));bottom:calc(166px + var(--safe-bottom));width:50px;height:50px}}
 
 /* ---------- 10 Bewegung ---------- */
 @keyframes fcIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -1256,7 +1281,7 @@ tr.tr-letter:hover{background:none}
 }
 /* Neue Bedienelemente nie mitdrucken (Druckteil oben bleibt unveraendert) */
 @media print{
-  .fab,#sec-start,#fcDialog,svg.ico,.e-actions,.kf-sheet-hd,.tab-sep,.k-gebiet-bar,#gebieteSheet{display:none!important}
+  .fab,#sec-start,#fcDialog,svg.ico,.e-actions,.kf-sheet-hd,.tab-sep,.k-gebiet-bar,#gebieteSheet,.fc-hoch,.fc-navband{display:none!important}
 }
 </style>
 </head>
@@ -1305,6 +1330,7 @@ tr.tr-letter:hover{background:none}
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5M4 4v4.5h4.5M12 8v4l3 2"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-2"/></symbol>
   <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></symbol>
   <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
 </svg>
 <header class="hdr">
@@ -1324,6 +1350,7 @@ tr.tr-letter:hover{background:none}
   </div>
 </header>
 <div class="wrap">
+  <div id="fc-nav-anker" aria-hidden="true"></div>
   <nav class="tabs" aria-label="Bereiche">
     <button class="tab on" onclick="showTab('start',this)"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>Start</button>
     <span class="tab-sep" aria-hidden="true"></span>
@@ -1877,6 +1904,8 @@ tr.tr-letter:hover{background:none}
   </div>
 </nav>
 <button class="fab" type="button" onclick="showTab('eingabe',null,'bn-more')" aria-label="Neues Mitglied eintragen" title="Neues Mitglied"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button>
+<button class="fc-hoch" id="fc-hoch" type="button" onclick="fcNachOben()" aria-label="Nach oben zum Anfang der Liste" title="Nach oben"><svg class="ico" aria-hidden="true"><use href="#i-up"/></svg></button>
+<div class="fc-navband" aria-hidden="true"></div>
 
 </div>
 
@@ -6540,6 +6569,66 @@ try{
     .observe(document.getElementById('sync-badge-label'), {childList:true, characterData:true, subtree:true});
 }catch(e){}
 document.body.setAttribute('data-tab','start');
+
+// --- Angeheftete Navigation (PC, Tablet, Handy quer): Höhen messen, damit Reiter,
+// Suchzeile und Spaltenköpfe sauber untereinander stehen bleiben ---
+function fcStapelMessen(){
+  var st = document.documentElement.style;
+  var hoehe = function(sel){ var e = document.querySelector(sel); return (e && e.getClientRects().length) ? Math.round(e.getBoundingClientRect().height) : 0; };
+  fcHdrH = hoehe('.hdr') || 64;
+  st.setProperty('--fc-hdr-h', fcHdrH + 'px');
+  st.setProperty('--fc-tabs-h', hoehe('.tabs') + 'px');
+  var tb = hoehe('#sec-uebersicht .toolbar');
+  if (tb) st.setProperty('--fc-tb-h', tb + 'px');
+  fcTabelleKopf();
+}
+// Spaltenköpfe nur anheften, wenn die Tabelle ohne seitliches Scrollen passt
+function fcTabelleKopf(){
+  var w = document.querySelector('#sec-uebersicht .tbl-wrap');
+  if (!w) return;
+  w.classList.remove('kopf-fest');
+  if (window.matchMedia('(min-width:1100px)').matches && w.clientWidth && w.scrollWidth <= w.clientWidth + 1) w.classList.add('kopf-fest');
+}
+// „Nach oben“-Knopf: erscheint in der Mitgliederliste nach etwas Scrollen
+function fcNachOben(){ window.scrollTo({ top: 0, behavior: 'smooth' }); }
+// Beim Scrollen: „Nach oben“ zeigen/verbergen und merken, ob die Leisten angeheftet sind
+var fcHochAn = false, fcNavHaengt = false, fcHdrH = 64;
+function fcScrollPruefen(){
+  var an = window.scrollY > 600;
+  if (an !== fcHochAn) {
+    fcHochAn = an;
+    var b = document.getElementById('fc-hoch');
+    if (b) b.classList.toggle('on', an);
+  }
+  var anker = document.getElementById('fc-nav-anker');
+  var haengt = !!anker && anker.getBoundingClientRect().top < fcHdrH + 8;
+  if (haengt !== fcNavHaengt) {
+    fcNavHaengt = haengt;
+    document.body.classList.toggle('nav-haengt', haengt);
+  }
+}
+window.addEventListener('scroll', fcScrollPruefen, { passive: true });
+// Neu messen bei Größenänderung und bei jedem Reiterwechsel (body[data-tab])
+try {
+  var fcStapelRO = new ResizeObserver(function(){ fcStapelMessen(); });
+  ['.hdr', '.tabs', '#sec-uebersicht .toolbar', '#sec-uebersicht table'].forEach(function(s){
+    var e = document.querySelector(s);
+    if (e) fcStapelRO.observe(e);
+  });
+} catch(e){}
+try {
+  new MutationObserver(function(){
+    // Während der Einblend-Animation eines Bereichs (transform) läge die Suchzeile
+    // unter dem Glasstreifen -> Streifen kurz aus, danach neu prüfen
+    fcNavHaengt = false;
+    document.body.classList.remove('nav-haengt');
+    setTimeout(fcStapelMessen, 0);
+    setTimeout(fcScrollPruefen, 280);
+  })
+    .observe(document.body, { attributes: true, attributeFilter: ['data-tab'] });
+} catch(e){}
+window.addEventListener('resize', fcStapelMessen);
+fcStapelMessen();
 
 
 init();
