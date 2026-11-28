@@ -861,19 +861,72 @@ tbody td a:hover{text-decoration:underline}
 #map.drawing{cursor:crosshair}
 #map.drawing .leaflet-marker-icon,#map.drawing .leaflet-marker-shadow{pointer-events:none;opacity:.55}
 #map.labels-off .leaflet-tooltip.tour-label{display:none}
-.map-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.9rem;margin-bottom:.9rem;align-items:end}
-.k-actions .btn{justify-content:flex-start}
 .map-stat{display:flex;gap:.4rem 1rem;flex-wrap:wrap;align-items:center;margin-top:.8rem;padding:.6rem .95rem;border-radius:14px;background:var(--sel);font-size:.92rem;color:var(--ink2);font-variant-numeric:tabular-nums}
 .map-stat strong{color:var(--ink)}
 .map-progress{width:100%;height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:.5rem}
 .map-progress>span{display:block;height:100%;background:var(--accent);transition:width .2s}
 #k-offline-info{font-size:.86rem!important;color:var(--ink2)!important}
-/* Filter-Bereich */
-.k-filter>summary{display:flex;align-items:center;gap:.55rem;min-height:46px;padding:.5rem 0;cursor:pointer;font-weight:700;font-size:1rem;color:var(--ink);list-style:none;user-select:none}
-.k-filter>summary::-webkit-details-marker{display:none}
-.k-filter>summary::before{content:"";flex:none;width:18px;height:18px;background:var(--accent);-webkit-mask:var(--m-filter) center/18px no-repeat;mask:var(--m-filter) center/18px no-repeat}
-.k-filter>summary .k-filter-info{font-weight:500;font-size:.88rem;color:var(--ink2)}
-.kf-sheet-hd{display:none}
+/* Auswahl-Zeile über der Karte: wie viele ausgewählt, was schränkt ein, alles zurücksetzen */
+.k-auswahl{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .7rem;margin-bottom:1rem;padding:.7rem .9rem;border-radius:16px;background:var(--okbg);border:1.5px solid color-mix(in srgb,var(--ok) 35%,transparent);color:var(--ink)}
+.k-auswahl.eingeschraenkt{background:var(--warnbg);border-color:color-mix(in srgb,var(--warn) 50%,transparent)}
+.k-auswahl [hidden],.k-box [hidden]{display:none!important}
+.ka-zahl{display:flex;flex-direction:column;font-size:1rem;line-height:1.3;color:var(--ink)}
+.ka-zahl b{font-weight:750;font-variant-numeric:tabular-nums}
+.ka-zahl small{font-size:.82rem;color:var(--ink2)}
+.ka-chips{display:flex;flex-wrap:wrap;gap:.4rem;flex:1 1 220px;min-width:0}
+.ka-chips:empty{display:none}
+.ka-chip{display:inline-flex;align-items:center;gap:.35rem;min-height:36px;max-width:100%;padding:.25rem .5rem .25rem .8rem;border-radius:999px;border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);background:var(--surface);color:var(--ink);font:650 .88rem var(--f-text);cursor:pointer;transition:border-color .15s,background .15s}
+.ka-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ka-chip .ico{width:16px;height:16px;color:var(--ink2)}
+.ka-chip:hover{border-color:var(--err);background:var(--errbg)}
+.ka-chip:hover .ico{color:var(--err)}
+.ka-chip.gebiet{border-color:#C55A11;border-style:dashed}
+.ka-reset{margin-left:auto}
+/* Kästen: 1 Wer kommt in die Route? · 2 Route · 3 Mitnehmen · Vorbereitung */
+.k-bedienung{display:flex;flex-direction:column;gap:1rem;min-width:0}
+.k-ergebnis{min-width:0}
+.k-box{display:flex;flex-direction:column;gap:.75rem;min-width:0;padding:1rem 1.05rem 1.1rem;border-radius:18px;background:var(--g1);border:1px solid var(--line2);box-shadow:var(--sh1)}
+.k-box-hd{display:flex;align-items:center;gap:.55rem;margin:0;font:750 1.05rem/1.25 var(--f-disp);color:var(--ink)}
+.k-box-hd .ico{width:20px;height:20px;color:var(--ink2)}
+.k-nr{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--fill);color:var(--fill-ink);font:750 .9rem var(--f-text)}
+.k-box-hint{margin:-.35rem 0 0;font-size:.88rem;line-height:1.45;color:var(--ink2)}
+.k-box-vor{background:var(--surface2);box-shadow:none}
+.k-box-vor .k-box-hint{margin:0}
+.k-box .k-route-btn,.k-box-vor .btn{width:100%}
+.k-teil{display:flex;flex-direction:column;gap:.5rem;padding-top:.8rem;border-top:1px solid var(--line)}
+.k-teil-hd{display:flex;align-items:center;gap:.4rem;font-size:.95rem!important;font-weight:750!important;color:var(--ink)!important}
+.k-teil-hd .ico{width:17px;height:17px;color:var(--accent)}
+.k-gebiet-info{font-size:.86rem;line-height:1.4;color:var(--ink2)}
+.k-gebiet-info.aktiv{color:var(--warn);font-weight:600}
+.k-gebiet-btns{display:flex;flex-wrap:wrap;gap:.4rem}
+.k-gebiet-btns .btn{flex:1 1 auto;padding-inline:.6rem}
+body.k-zeichnen .k-gebiet-teil{opacity:.5;pointer-events:none}
+.k-filter-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem}
+.k-filter-grid .k-voll{grid-column:1 / -1}
+.k-aus-leer{margin:0;font-size:.86rem;line-height:1.4;color:var(--ink2)}
+.k-aus-box .ex-list{display:flex;flex-wrap:wrap;gap:.4rem}
+.k-aus-box .ex-item{display:inline-flex;align-items:center;gap:.3rem;max-width:100%;padding:.2rem .25rem .2rem .7rem;border-radius:999px;background:var(--warnbg);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);font-size:.88rem;color:var(--ink)}
+.k-aus-box .ex-item button{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--line2);background:var(--surface);color:var(--ok);cursor:pointer}
+.k-aus-box .ex-item button .ico{width:15px;height:15px}
+.k-aus-fuss{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem .6rem;margin-top:.55rem;font-size:.82rem;color:var(--ink2)}
+.k-btn-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem}
+.k-btn-grid .btn{padding-inline:.55rem;font-size:.92rem}
+/* Kennzahlen der Route unter der Karte */
+.map-stat .ico{width:17px;height:17px;color:var(--accent);margin-right:.25rem}
+.map-stat .ks-voll{display:none}
+.map-stat.hat-route .ks-voll{display:inline}
+.map-stat.hat-route .ks-leer{display:none}
+/* Hilfe-Fenster der Karte */
+#kh-title{display:flex;align-items:center;gap:.5rem}
+.k-hilfe h4{display:flex;align-items:center;gap:.5rem;margin:1.2rem 0 .45rem;font:750 1rem var(--f-disp);color:var(--ink)}
+.k-hilfe h4:first-child{margin-top:0}
+.k-hilfe h4 .ico{width:20px;height:20px;color:var(--accent)}
+.k-hilfe .k-nr{width:24px;height:24px;font-size:.8rem}
+.k-hilfe p,.k-hilfe li{font-size:.94rem;line-height:1.6;color:var(--ink2)}
+.k-hilfe p{margin:0 0 .5rem}
+.k-hilfe ul{margin:.2rem 0 .6rem 1.1rem;display:flex;flex-direction:column;gap:.35rem}
+.k-hilfe strong{color:var(--ink)}
+.k-hilfe a{color:var(--accent)}
 .k-orte-box{display:flex;flex-wrap:wrap;gap:.45rem;padding:.55rem;border:1px solid var(--line2);border-radius:14px;background:var(--surface);max-height:160px;overflow-y:auto}
 .k-orte-box label{display:inline-flex;align-items:center;gap:.35rem;min-height:36px;padding:.25rem .7rem;border-radius:999px;background:var(--surface2);border:1px solid var(--line2);font-size:.9rem;font-weight:600;color:var(--ink);cursor:pointer;user-select:none;text-transform:none;letter-spacing:0}
 .k-orte-box label:has(input:checked){background:var(--sel);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
@@ -881,7 +934,7 @@ tbody td a:hover{text-decoration:underline}
 .k-orte-actions{display:flex;gap:.8rem;margin-top:.35rem;font-size:.9rem}
 .k-orte-actions a{color:var(--accent);cursor:pointer;font-weight:650;text-decoration:none}
 /* Gebiet zeichnen: Leiste mit Titel, Hilfe und Knöpfen direkt über der Karte */
-.k-draw-bar{display:none;flex-direction:column;align-items:stretch;gap:.45rem;margin-top:.9rem;padding:.65rem .8rem;border-radius:16px;background:var(--warnbg);border:1.5px solid color-mix(in srgb,var(--warn) 50%,transparent);font-size:.92rem;color:var(--ink)}
+.k-draw-bar{display:none;flex-direction:column;align-items:stretch;gap:.45rem;margin:0 0 .8rem;padding:.65rem .8rem;border-radius:16px;background:var(--warnbg);border:1.5px solid color-mix(in srgb,var(--warn) 50%,transparent);font-size:.92rem;color:var(--ink)}
 .k-draw-bar.on{display:flex}
 .kdb-kopf{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .7rem}
 .kdb-kopf b{font-weight:750}
@@ -903,24 +956,6 @@ tbody td a:hover{text-decoration:underline}
 /* Name des aktiven Gebiets mitten in der Fläche */
 .leaflet-tooltip.k-gebiet-label{background:var(--g3);border:1.5px solid #C55A11;color:var(--ink);font-weight:750;font-size:.8rem;padding:2px 8px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.18);white-space:nowrap}
 .leaflet-tooltip.k-gebiet-label::before{display:none}
-/* Gebiets-Leiste unten auf der Karte (Leaflet-Steuerelement) */
-.k-gebiet-bar:not(.leaflet-control){display:none}
-#map .leaflet-bottom.leaflet-left{right:0}
-#map .leaflet-control.k-gebiet-bar{float:none;clear:none;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;max-width:620px;margin:0 10px 24px;padding:.35rem .4rem .35rem .55rem;border-radius:16px;background:var(--g3);border:1px solid var(--edge);box-shadow:var(--sh2);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);color:var(--ink);font:500 .9rem var(--f-text)}
-#map.drawing .leaflet-control.k-gebiet-bar{display:none}
-.k-gebiet-bar [hidden]{display:none!important}
-.kgb-ico{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;background:var(--surface2);color:var(--ink2)}
-.k-gebiet-bar.aktiv .kgb-ico{background:color-mix(in srgb,#C55A11 16%,transparent);color:#C55A11}
-.kgb-ico .ico{width:18px;height:18px}
-.kgb-txt{flex:1 1 90px;min-width:0;display:flex;flex-direction:column;line-height:1.2}
-.kgb-txt b,.kgb-txt small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.kgb-txt b{font-weight:750;font-size:.92rem}
-.kgb-txt small{font-size:.78rem;color:var(--ink2)}
-.kgb-aus{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;border:1px solid var(--line2);background:var(--surface);color:var(--ink2);cursor:pointer}
-.kgb-aus:hover{color:var(--err)}
-.kgb-aus .ico{width:16px;height:16px}
-.k-gebiet-bar .btn-sm{flex:none;min-height:36px;padding:.3rem .65rem;font-size:.86rem}
-.kgb-kurz{display:none}
 /* Gebiete-Liste */
 .gs-info{font-size:.92rem;color:var(--ink2);line-height:1.5;margin:0 0 .8rem}
 .gs-list{display:flex;flex-direction:column;gap:.55rem}
@@ -963,6 +998,8 @@ tbody td a:hover{text-decoration:underline}
 /* Tour-Liste */
 .tour-list{margin-top:1rem;border-radius:20px;overflow:hidden;background:var(--g1);border:1px solid var(--edge);box-shadow:var(--sh1)}
 .tour-list .card-hd{border-radius:0}
+.tour-list .card-hd h2{flex-wrap:wrap;row-gap:.15rem}
+.tour-list .card-hd h2 span{flex-basis:100%}
 .tour-list ol{list-style:none;counter-reset:t}
 .tour-list li{counter-increment:t;display:grid;grid-template-columns:34px minmax(0,1fr) auto auto auto auto auto;gap:.5rem;align-items:center;padding:.6rem 1rem;border-bottom:1px solid var(--line);font-size:.95rem;cursor:pointer;transition:background .15s}
 .tour-list li:last-child{border-bottom:none}
@@ -989,22 +1026,11 @@ tbody td a:hover{text-decoration:underline}
 .tour-progress .btn{min-height:38px;padding:.35rem .8rem;font-size:.88rem}
 .tour-heim{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.6rem 1rem .6rem calc(1rem + 34px + .5rem);border-top:1px solid var(--line);font-size:.95rem;color:var(--ink2)}
 .tour-heim span:first-child{display:flex;align-items:center;gap:.45rem}
-.excluded-box{background:var(--warnbg);border-top:1px solid var(--line);padding:.7rem 1rem;font-size:.9rem;color:var(--ink)}
-.excluded-box .ex-list{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.45rem}
-.excluded-box .ex-item{display:inline-flex;align-items:center;gap:.35rem;padding:.25rem .6rem;border-radius:999px;background:var(--surface);border:1px solid var(--line2);font-size:.86rem}
-.excluded-box .ex-item button{background:none;border:none;color:var(--ok);cursor:pointer;font-size:1rem;padding:0 .1rem;line-height:1;min-width:24px;min-height:24px}
-.k-help{margin-top:1rem;font-size:.9rem!important;color:var(--ink2)!important;line-height:1.6!important;max-width:90ch}
-/* Karten-Anordnung: Filter links, Karte und Tour rechts (Tablet und PC) */
+/* Karten-Anordnung (Tablet und PC): oben die Auswahl-Zeile, links die Kästen,
+   rechts Karte und Stopps. Nichts klebt fest, die Seite scrollt als Ganzes. */
 @media (min-width:701px){
-  #sec-karte .card-bd{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);column-gap:1.25rem;align-items:start}
-  #sec-karte .card-bd>*{grid-column:2}
-  #sec-karte .map-toolbar{grid-column:1;grid-row:1 / span 8;display:flex;flex-direction:column;align-items:stretch;gap:1rem;margin:0;position:sticky;top:calc(80px + env(safe-area-inset-top,0px));max-height:calc(100vh - 110px);overflow-y:auto;padding-right:.2rem}
-  #sec-karte .map-toolbar>details>div{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
-  #sec-karte .k-actions{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  #sec-karte .k-actions .k-route-btn{grid-column:1 / -1}
-  #sec-karte .map-stat{margin-top:0}
-  #sec-karte #map{margin-top:.8rem!important}
-  #sec-karte .k-help{grid-column:1 / -1}
+  #sec-karte .card-bd{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:0 1.25rem;align-items:start}
+  #sec-karte .k-auswahl{grid-column:1 / -1}
 }
 @media (min-width:1100px){#sec-karte .card-bd{grid-template-columns:minmax(0,360px) minmax(0,1fr)}}
 
@@ -1173,46 +1199,25 @@ tbody td a:hover{text-decoration:underline}
   #fcDialog{align-items:center;padding:1rem}
   #fcDialog .modal{border-radius:24px;max-height:90vh}
   #fcDialog.open .modal{animation:fcPop .28s var(--spring)}
-  /* Karte: groß oben, Filter als schwebende Leiste, Tour-Liste darunter */
+  /* Karte: groß oben, darunter Auswahl-Zeile, Kästen und Stopps in fester Reihenfolge */
   #sec-karte .card{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   #sec-karte .card>.card-hd{padding:.2rem .2rem .7rem;border:0}
-  #sec-karte .card-bd{position:relative;display:flex;flex-direction:column;padding:0}
-  #sec-karte #map{order:1;margin-top:0!important;height:52vh;min-height:330px}
-  #sec-karte .map-stat{order:2}
-  #sec-karte #k-progress{order:3}
-  #sec-karte #k-offline-info{order:4}
-  #sec-karte .k-draw-bar{order:5}
-  #sec-karte .map-toolbar{order:6;display:block;margin:.8rem 0 0}
-  #sec-karte .tour-list{order:7}
-  #sec-karte .k-help{order:8}
-  #k-filter{position:absolute;top:10px;left:10px;right:10px;z-index:5}
-  #k-filter>summary{min-height:46px;padding:.45rem .9rem;border-radius:14px;background:var(--g3);border:1px solid var(--edge);box-shadow:var(--sh2);font-size:.95rem;overflow:hidden;white-space:nowrap}
-  #k-filter>summary .k-filter-info{overflow:hidden;text-overflow:ellipsis}
-  #k-filter[open]>div{position:fixed;left:0;right:0;bottom:0;z-index:320;max-height:82vh;overflow-y:auto;padding:0 .95rem calc(1.2rem + var(--safe-bottom));border-radius:26px 26px 0 0;
-    background:var(--g3);border-top:1px solid var(--edge);box-shadow:var(--sh3);-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:blur(28px) saturate(1.5);grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;animation:fcSheet .32s var(--ease-std)}
-  #k-filter[open]{z-index:auto}
-  #sec-karte .leaflet-top{top:60px}
-  #k-filter[open]::after{content:"";position:fixed;inset:0;z-index:310;background:var(--scrim)}
-  #k-filter[open]>summary{position:relative;z-index:311}
-  .kf-sheet-hd{display:flex;grid-column:1 / -1;position:sticky;top:0;z-index:1;align-items:center;justify-content:space-between;gap:.6rem;margin:0 -.95rem .3rem;padding:.9rem .95rem .7rem;background:var(--g3);border-bottom:1px solid var(--line)}
-  .kf-sheet-hd b{font:720 1.05rem var(--f-disp)}
-  #sec-karte .k-actions{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem!important}
-  #sec-karte .k-actions .btn{justify-content:center;padding:.55rem .5rem;font-size:.92rem}
-  #sec-karte .k-actions .k-route-btn{grid-column:1 / -1}
+  #sec-karte .card-bd{display:flex;flex-direction:column;gap:.9rem;padding:0}
+  #sec-karte .k-bedienung,#sec-karte .k-ergebnis{display:contents}
+  #sec-karte .k-draw-bar{order:0;margin:0}
+  #sec-karte #map{order:1;height:52vh;min-height:330px}
+  #sec-karte .k-auswahl{order:2;margin:0}
+  #sec-karte #k-box-wer{order:3}
+  #sec-karte #k-box-route{order:4}
+  #sec-karte .map-stat{order:5;margin:0}
+  #sec-karte .tour-list{order:6;margin:0}
+  #sec-karte #k-box-mit{order:7}
+  #sec-karte #k-box-vor{order:8}
+  .k-auswahl .ka-reset{margin-left:0;width:100%}
   .tour-list{border-radius:24px}
-  /* Gebiet: kurze Knopftexte; beim Zeichnen Leiste direkt über der Karte, Filter-Knopf weg */
-  .kgb-lang{display:none}
-  .kgb-kurz{display:inline}
-  #map .leaflet-control.k-gebiet-bar{margin:0 8px 22px;gap:.35rem;padding:.3rem .35rem .3rem .45rem}
-  .kgb-ico{width:28px;height:28px}
-  .kgb-txt{flex-basis:60px}
-  .kgb-aus{width:34px;height:34px}
-  .k-gebiet-bar .btn-sm{padding:.3rem .5rem;gap:.3rem}
   .gs-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
   .gs-acts .btn{justify-content:center;padding-inline:.3rem;font-size:.82rem;gap:.25rem}
   .gs-acts .btn .ico{width:15px;height:15px}
-  body.k-zeichnen #sec-karte .k-draw-bar{order:0;margin:0 0 .6rem}
-  body.k-zeichnen #k-filter{display:none}
   .kdb-btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .kdb-btns .btn{justify-content:center;padding-inline:.5rem}
   .kdb-btns .btn-save{margin-left:0}
@@ -1281,7 +1286,7 @@ body:not([data-tab="uebersicht"]) .fc-hoch{display:none}
 }
 /* Neue Bedienelemente nie mitdrucken (Druckteil oben bleibt unveraendert) */
 @media print{
-  .fab,#sec-start,#fcDialog,svg.ico,.e-actions,.kf-sheet-hd,.tab-sep,.k-gebiet-bar,#gebieteSheet,.fc-hoch,.fc-navband{display:none!important}
+  .fab,#sec-start,#fcDialog,svg.ico,.e-actions,.kf-sheet-hd,.tab-sep,.k-gebiet-bar,#gebieteSheet,.fc-hoch,.fc-navband,.k-auswahl,.k-box,#karteHilfe{display:none!important}
 }
 </style>
 </head>
@@ -1767,125 +1772,147 @@ body:not([data-tab="uebersicht"]) .fc-hoch{display:none}
   <!-- KARTE / ROUTE -->
   <div class="sec" id="sec-karte">
     <div class="card">
-      <div class="card-hd"><h2><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg>Karte und optimale Route</h2>
-        <span id="karte-geo-info" style="font-size:.78rem;opacity:.85">&hellip;</span></div>
+      <div class="card-hd"><h2><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg>Karte und Route</h2>
+        <button type="button" class="btn btn-clear btn-sm" onclick="karteHilfeOeffnen()"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>Hilfe</button></div>
       <div class="card-bd">
 
-        <div class="map-toolbar">
-          <!-- Auf dem Handy eingeklappt, damit Karte und Tour gleich sichtbar sind (siehe karteInit) -->
-          <details class="k-filter" id="k-filter" open>
-          <summary>Filter und Startadresse <span class="k-filter-info" id="k-filter-info"></span></summary>
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.6rem">
-            <div class="kf-sheet-hd"><b>Filter und Startadresse</b><button type="button" class="btn btn-save btn-sm" onclick="fcKarteFilterZu()"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Fertig</button></div>
-            <div class="fg" style="grid-column:1 / -1">
-              <label for="k-search">Suche (Name, Stra&szlig;e, Ort, PLZ)</label>
-              <input type="search" id="k-search" placeholder="z. B. Albers oder Wester" oninput="karteFilterGeaendert(400)">
+        <!-- Auswahl-Zeile: alles, was die Adressen einschraenkt, mit Zuruecksetzen (karteAuswahlRender) -->
+        <div class="k-auswahl" id="k-auswahl" role="status" aria-live="polite">
+          <div class="ka-zahl" id="ka-zahl">&hellip;</div>
+          <div class="ka-chips" id="ka-chips"></div>
+          <button type="button" class="btn btn-clear btn-sm ka-reset" id="ka-reset" onclick="karteAlleAdressen()" hidden><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg>Alle Adressen zeigen</button>
+        </div>
+
+        <!-- Bedienung (am PC links) -->
+        <div class="k-bedienung">
+
+          <section class="k-box" id="k-box-wer" aria-labelledby="k-box-wer-hd">
+            <h3 class="k-box-hd" id="k-box-wer-hd"><span class="k-nr">1</span>Wer kommt in die Route?</h3>
+            <p class="k-box-hint">Gebiet, Filter und Ausnahmen wirken zusammen. Was gerade aktiv ist, steht oben in der Auswahl-Zeile.</p>
+
+            <div class="k-teil k-gebiet-teil fg">
+              <label for="k-gebiet-sel" class="k-teil-hd"><svg class="ico" aria-hidden="true"><use href="#i-area"/></svg>Gebiet</label>
+              <select id="k-gebiet-sel" onchange="karteGebietWahl(this.value)"></select>
+              <div class="k-gebiet-info" id="k-gebiet-info"></div>
+              <div class="k-gebiet-btns">
+                <button type="button" class="btn btn-save btn-sm" id="kg-save" onclick="karteGebietSpeichernFrage(false)" hidden><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg>Speichern</button>
+                <button type="button" class="btn btn-clear btn-sm" id="kg-bearb" onclick="karteGebietBearbeitenAktiv()" hidden><svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg>Bearbeiten</button>
+                <button type="button" class="btn btn-clear btn-sm" onclick="karteGebietNeu()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Neu zeichnen</button>
+                <button type="button" class="btn btn-clear btn-sm" onclick="karteGebieteOeffnen()"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg>Verwalten</button>
+              </div>
             </div>
-            <div class="fg"><label for="k-bz">Bezirk</label>
-              <select id="k-bz" onchange="karteFilterGeaendert()">
-                <option value="">Alle Bezirke</option>
-                <option value="1">Bezirk 1</option><option value="2">Bezirk 2</option>
-                <option value="3">Bezirk 3</option><option value="4">Bezirk 4</option>
-                <option value="0">ohne Bezirk</option>
-              </select>
+
+            <div class="k-teil">
+              <div class="k-teil-hd"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>Filter</div>
+              <div class="k-filter-grid">
+                <div class="fg k-voll">
+                  <label for="k-search">Suche (Name, Stra&szlig;e, Ort, PLZ)</label>
+                  <input type="search" id="k-search" placeholder="z. B. Albers oder Wester" oninput="karteFilterGeaendert(400)">
+                </div>
+                <div class="fg"><label for="k-bz">Bezirk</label>
+                  <select id="k-bz" onchange="karteFilterGeaendert()">
+                    <option value="">Alle Bezirke</option>
+                    <option value="1">Bezirk 1</option><option value="2">Bezirk 2</option>
+                    <option value="3">Bezirk 3</option><option value="4">Bezirk 4</option>
+                    <option value="0">ohne Bezirk</option>
+                  </select>
+                </div>
+                <div class="fg"><label for="k-anrede">Anrede</label>
+                  <select id="k-anrede" onchange="karteFilterGeaendert()">
+                    <option value="">Alle Anreden</option>
+                    <option value="Familie">Familie</option>
+                    <option value="Frau">Frau</option>
+                    <option value="Sch&#252;tzenbruder">Sch&#252;tzenbruder</option>
+                    <option value="Herr">Herr</option>
+                  </select>
+                </div>
+                <div class="fg"><label for="k-ehren">Ehrenmitglied</label>
+                  <select id="k-ehren" onchange="karteFilterGeaendert()">
+                    <option value="">Alle</option>
+                    <option value="ja">Nur Ehrenmitglieder</option>
+                    <option value="nein">Keine Ehrenmitglieder</option>
+                  </select>
+                </div>
+                <div class="fg"><label for="k-helga">Helga-Liste</label>
+                  <select id="k-helga" onchange="karteFilterGeaendert()">
+                    <option value="">Alle</option>
+                    <option value="ja">Nur Helga-Liste</option>
+                    <option value="nein">Nicht auf Helga-Liste</option>
+                  </select>
+                </div>
+                <div class="fg k-voll">
+                  <label id="k-orte-lbl">Ortsteile</label>
+                  <div id="k-orte" class="k-orte-box" role="group" aria-labelledby="k-orte-lbl"></div>
+                </div>
+              </div>
             </div>
-            <div class="fg"><label for="k-anrede">Anrede</label>
-              <select id="k-anrede" onchange="karteFilterGeaendert()">
-                <option value="">Alle Anreden</option>
-                <option value="Familie">Familie</option>
-                <option value="Frau">Frau</option>
-                <option value="Sch&#252;tzenbruder">Sch&#252;tzenbruder</option>
-                <option value="Herr">Herr</option>
-              </select>
+
+            <div class="k-teil">
+              <div class="k-teil-hd"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>Aus der Tour genommen</div>
+              <div id="k-aus-box" class="k-aus-box"></div>
             </div>
-            <div class="fg"><label for="k-ehren">Ehrenmitglied</label>
-              <select id="k-ehren" onchange="karteFilterGeaendert()">
-                <option value="">Alle</option>
-                <option value="ja">Nur Ehrenmitglieder</option>
-                <option value="nein">Keine Ehrenmitglieder</option>
-              </select>
-            </div>
-            <div class="fg"><label for="k-helga">Helga-Liste</label>
-              <select id="k-helga" onchange="karteFilterGeaendert()">
-                <option value="">Alle</option>
-                <option value="ja">Nur Helga-Liste</option>
-                <option value="nein">Nicht auf Helga-Liste</option>
-              </select>
-            </div>
-            <div class="fg" style="grid-column:1 / -1">
-              <label id="k-orte-lbl">Ortsteile</label>
-              <div id="k-orte" class="k-orte-box" role="group" aria-labelledby="k-orte-lbl"></div>
-            </div>
-            <div class="fg" style="grid-column:1 / -1">
-              <label>Startadresse (deine eigene Adresse)</label>
+          </section>
+
+          <section class="k-box" id="k-box-route" aria-labelledby="k-box-route-hd">
+            <h3 class="k-box-hd" id="k-box-route-hd"><span class="k-nr">2</span>Route</h3>
+            <p class="k-box-hint">Rundtour von deiner Adresse zu allen ausgew&auml;hlten Mitgliedern und zur&uuml;ck, nach echten Fahrradwegen.</p>
+            <div class="fg">
+              <label for="k-start">Start und Ziel (deine Adresse)</label>
               <input type="text" id="k-start" placeholder="Mustermannstr. 12, 48607 Ochtrup">
             </div>
-          </div>
-          </details>
-          <div class="k-actions" style="display:flex;flex-direction:column;gap:.45rem">
             <button class="btn btn-save k-route-btn" onclick="karteCalcRoute()"><svg class="ico" aria-hidden="true"><use href="#i-route"/></svg>Route berechnen</button>
-            <button class="btn btn-navy" onclick="karteGeocodeAll()" id="btn-geocode"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg>Adressen geocoden</button>
-            <button class="btn btn-import" onclick="karteOpenInMaps()"><svg class="ico" aria-hidden="true"><use href="#i-nav"/></svg>In Google Maps</button>
-            <button class="btn btn-clear" onclick="karteExportGPX()" title="Für Komoot, OsmAnd, Garmin"><svg class="ico" aria-hidden="true"><use href="#i-export"/></svg>GPX exportieren</button>
-            <button class="btn btn-clear" onclick="karteExportKML()" title="Für Google MyMaps – eigene Karte mit allen Pins anlegen"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg>KML f&uuml;r MyMaps</button>
-            <button class="btn btn-clear k-route-btn" onclick="karteOfflineLaden()" id="btn-offline" title="Kartenausschnitt aller Mitglieder für unterwegs ohne Netz speichern"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>Karte offline speichern</button>
+          </section>
+
+          <section class="k-box" id="k-box-mit" aria-labelledby="k-box-mit-hd">
+            <h3 class="k-box-hd" id="k-box-mit-hd"><span class="k-nr">3</span>Mitnehmen</h3>
+            <p class="k-box-hint">Die berechnete Route f&uuml;r unterwegs.</p>
+            <div class="k-btn-grid">
+              <button class="btn btn-clear" onclick="karteOpenInMaps()"><svg class="ico" aria-hidden="true"><use href="#i-nav"/></svg>In Google Maps</button>
+              <button class="btn btn-clear" onclick="karteExportGPX()" title="Für OsmAnd, Komoot, Garmin"><svg class="ico" aria-hidden="true"><use href="#i-export"/></svg>GPX-Datei</button>
+              <button class="btn btn-clear" onclick="karteExportKML()" title="Für Google MyMaps – eigene Karte mit allen Pins anlegen"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg>MyMaps (KML)</button>
+              <button class="btn btn-clear" onclick="karteDrucken()"><svg class="ico" aria-hidden="true"><use href="#i-print"/></svg>Stopps drucken</button>
+            </div>
+          </section>
+
+          <section class="k-box k-box-vor" id="k-box-vor" aria-labelledby="k-box-vor-hd">
+            <h3 class="k-box-hd" id="k-box-vor-hd"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg>Vorbereitung</h3>
+            <p class="k-box-hint" id="karte-geo-info">&hellip;</p>
+            <button class="btn btn-clear" onclick="karteGeocodeAll()" id="btn-geocode"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg>Adressen auf der Karte suchen</button>
+            <div class="map-progress" id="k-progress" style="display:none"><span style="width:0%"></span></div>
+            <p class="k-box-hint" id="k-offline-info"></p>
+            <button class="btn btn-clear" onclick="karteOfflineLaden()" id="btn-offline" title="Kartenausschnitt aller Mitglieder für unterwegs ohne Netz speichern"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>Karte offline speichern</button>
+          </section>
+        </div>
+
+        <!-- Ergebnis (am PC rechts): Karte, Kennzahlen der Route, Stopps -->
+        <div class="k-ergebnis">
+          <div class="k-draw-bar" id="k-draw-bar" role="region" aria-label="Gebiet zeichnen">
+            <div class="kdb-kopf"><b id="k-draw-titel">Neues Gebiet zeichnen</b><span id="k-draw-txt">Tippe auf die Karte, um den ersten Eckpunkt zu setzen.</span></div>
+            <div class="kdb-hilfe">Tippen: Punkt setzen &middot; Punkt ziehen: verschieben &middot; Punkt antippen: l&ouml;schen &middot; kleinen Kreis auf der Kante ziehen oder antippen: Punkt einf&uuml;gen</div>
+            <div class="kdb-btns">
+              <button type="button" class="btn btn-clear" id="k-draw-undo" onclick="karteZeichnenZurueck()"><svg class="ico" aria-hidden="true"><use href="#i-undo"/></svg>Schritt zur&uuml;ck</button>
+              <button type="button" class="btn btn-clear" id="k-draw-clear" onclick="karteZeichnenAlleWeg()"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>Alle Punkte weg</button>
+              <button type="button" class="btn btn-clear" onclick="karteZeichnenAbbrechen()"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>Abbrechen</button>
+              <button type="button" class="btn btn-save" onclick="karteZeichnenFertig()"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Fertig</button>
+            </div>
+          </div>
+          <div id="map"></div>
+
+          <div class="map-stat" id="k-route-stat">
+            <span class="ks-leer"><svg class="ico" aria-hidden="true"><use href="#i-route"/></svg>Noch keine Route berechnet</span>
+            <span class="ks-voll"><svg class="ico" aria-hidden="true"><use href="#i-route"/></svg>Route: <strong id="k-stat-tour">&ndash;</strong></span>
+            <span class="ks-voll"><strong id="k-stat-km">&ndash;</strong> km <span id="k-stat-km-art">Luftlinie</span></span>
+          </div>
+
+          <div class="tour-list" id="tour-list" style="display:none">
+            <div class="card-hd" style="border-radius:0">
+              <h2>Stopps der Route <span style="font-weight:400;font-size:.72rem;opacity:.85">&middot; Eintrag antippen &rarr; Navigation zu diesem Stopp</span></h2>
+            </div>
+            <ol id="tour-list-items"></ol>
+            <div class="tour-heim"><span><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>Zur&uuml;ck nach Hause</span><span class="leg" id="tour-heim-km"></span></div>
           </div>
         </div>
 
-        <div class="map-stat">
-          <span><strong id="k-stat-treffer">0</strong> Adressen im Filter</span>
-          <span>&middot;</span>
-          <span><strong id="k-stat-geo">0</strong> geocodiert</span>
-          <span>&middot;</span>
-          <span>Tour: <strong id="k-stat-tour">&ndash;</strong></span>
-          <span>&middot;</span>
-          <span>Gesamt: <strong id="k-stat-km">&ndash;</strong> km <span id="k-stat-km-art">Luftlinie</span></span>
-        </div>
-        <div class="map-progress" id="k-progress" style="display:none"><span style="width:0%"></span></div>
-        <div id="k-offline-info" style="font-size:.78rem;color:var(--grey700);margin-top:.4rem"></div>
-
-        <div class="k-draw-bar" id="k-draw-bar" role="region" aria-label="Gebiet zeichnen">
-          <div class="kdb-kopf"><b id="k-draw-titel">Neues Gebiet zeichnen</b><span id="k-draw-txt">Tippe auf die Karte, um den ersten Eckpunkt zu setzen.</span></div>
-          <div class="kdb-hilfe">Tippen: Punkt setzen &middot; Punkt ziehen: verschieben &middot; Punkt antippen: l&ouml;schen &middot; kleinen Kreis auf der Kante ziehen oder antippen: Punkt einf&uuml;gen</div>
-          <div class="kdb-btns">
-            <button type="button" class="btn btn-clear" id="k-draw-undo" onclick="karteZeichnenZurueck()"><svg class="ico" aria-hidden="true"><use href="#i-undo"/></svg>Schritt zur&uuml;ck</button>
-            <button type="button" class="btn btn-clear" id="k-draw-clear" onclick="karteZeichnenAlleWeg()"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>Alle Punkte weg</button>
-            <button type="button" class="btn btn-clear" onclick="karteZeichnenAbbrechen()"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>Abbrechen</button>
-            <button type="button" class="btn btn-save" onclick="karteZeichnenFertig()"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Fertig</button>
-          </div>
-        </div>
-        <div id="map" style="margin-top:.9rem"></div>
-        <!-- Gebiets-Leiste: wird beim Start der Karte als Leaflet-Steuerelement unten auf die Karte gesetzt -->
-        <div class="k-gebiet-bar" id="k-gebiet-bar">
-          <span class="kgb-ico"><svg class="ico" aria-hidden="true"><use href="#i-area"/></svg></span>
-          <span class="kgb-txt" id="kgb-txt"><b>Kein Gebiet</b><small>alle Adressen</small></span>
-          <button type="button" class="kgb-aus" id="kgb-aus" onclick="karteGebietAus()" aria-label="Gebiet ausschalten, wieder alle Adressen" title="Gebiet ausschalten, wieder alle Adressen"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
-          <button type="button" class="btn btn-clear btn-sm" id="kgb-save" onclick="karteGebietSpeichernFrage(false)"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg><span>Speichern</span></button>
-          <button type="button" class="btn btn-clear btn-sm" onclick="karteGebieteOeffnen()"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg><span>Gebiete</span></button>
-          <button type="button" class="btn btn-save btn-sm" onclick="karteGebietNeu()" aria-label="Neues Gebiet zeichnen"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span class="kgb-kurz">Neu</span><span class="kgb-lang">Neues Gebiet</span></button>
-        </div>
-
-        <div class="tour-list" id="tour-list" style="display:none">
-          <div class="card-hd" style="border-radius:0">
-            <h2>Tour-Liste <span style="font-weight:400;font-size:.72rem;opacity:.85">&middot; Eintrag antippen &rarr; Navigation</span></h2>
-            <button class="btn btn-clear btn-sm" onclick="karteDrucken()"><svg class="ico" aria-hidden="true"><use href="#i-print"/></svg>Drucken</button>
-          </div>
-          <ol id="tour-list-items"></ol>
-          <div class="tour-heim"><span><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>Zur&uuml;ck nach Hause</span><span class="leg" id="tour-heim-km"></span></div>
-        </div>
-
-        <p class="k-help" style="margin-top:.9rem;font-size:.78rem;color:var(--grey700);line-height:1.55">
-          <strong>So funktioniert's:</strong> Beim ersten Aufruf ruft die App f&uuml;r jede Adresse die OpenStreetMap-Geocoding-API auf (rund 1 Sekunde pro Adresse, einmaliger Vorgang &ndash; danach wird alles lokal gespeichert).
-          Mit „Route berechnen" wird eine optimierte Reise-Reihenfolge ab deiner Startadresse berechnet, als Rundtour mit Rückweg nach Hause. Die Reihenfolge richtet sich nach den echten Fahrrad-Wegen (OpenStreetMap-Routing, es gehen nur Koordinaten raus); bei großen Touren dauert das beim ersten Mal bis zu einer Minute, danach ist sie gespeichert. Ohne Netz wird nach Luftlinie gerechnet.<br><br>
-          <strong>Gebiet und Route:</strong> Ein <em>Gebiet</em> ist eine Fl&auml;che auf der Karte (orange gestrichelt, mit Namen). Ist ein Gebiet aktiv, kommen nur die Mitglieder darin in die Route; die anderen Filter gelten zus&auml;tzlich. Die <em>Route</em> ist die Reihenfolge der Stopps (gr&uuml;ne Linie) und entsteht erst mit „Route berechnen“.
-          Gebiete steuerst du &uuml;ber die Leiste unten auf der Karte: „Gebiete“ zeigt alle gespeicherten mit Verwenden, Bearbeiten, Umbenennen und L&ouml;schen, „Neu“ zeichnet ein neues, das &#10005; schaltet das Gebiet aus.
-          Beim Zeichnen setzt ein Tippen auf die Karte einen Eckpunkt; einen Punkt ziehen verschiebt ihn, einen Punkt antippen bietet „Punkt l&ouml;schen“ an, und die kleinen Kreise auf den Kanten f&uuml;gen einen Punkt ein. Mit „Fertig“ vergibst du einen Namen. Hinweis: Nur geocodierte Adressen lassen sich einem Gebiet zuordnen.<br><br>
-          <strong>Namen auf der Karte:</strong> Nach „Route berechnen“ steht neben jedem Stopp die Nummer und der Name. Die Namen erscheinen, sobald du nah genug heranzoomst (Stra&szlig;enebene), damit sie sich beim Herauszoomen nicht gegenseitig verdecken.<br><br>
-          <strong>Unterwegs am Handy:</strong> Tippe in der <strong>Tour-Liste</strong> einen Eintrag an &ndash; Google Maps &ouml;ffnet sich mit Fahrrad-Navigation zu genau diesem Stopp. Wenn du da bist, zur&uuml;ck zur App, n&auml;chsten Eintrag tippen. Das ist der zuverl&auml;ssigste Weg, weil Name und Adresse direkt aus der App kommen.<br><br>
-          <strong>Alternative – Komoot/OsmAnd</strong>: „GPX exportieren" l&auml;dt eine Datei runter, die du in eine Fahrrad-App importieren kannst &ndash; alle Stopps in einer Route. <strong>Komoot</strong> zeigt allerdings die Stopp-Namen nur unzuverl&auml;ssig; wenn du jeden Pin mit Namen auf der Karte sehen willst, ist <strong>OsmAnd</strong> (kostenlos, Open Source) die bessere Wahl.<br><br>
-          <strong>Eigene Karte in Google MyMaps</strong>: „KML f&uuml;r MyMaps" l&auml;dt eine .kml-Datei runter. &Ouml;ffne <a href="https://www.google.com/maps/d/" target="_blank">google.com/maps/d</a> &rarr; <em>Neue Karte erstellen</em> &rarr; im Layer <em>Importieren</em> &rarr; KML-Datei w&auml;hlen. MyMaps zeigt alle Adressen als Pins mit Namen und Telefonnummer, beliebig viele (kein Limit). Karte speichern &rarr; in der Google-Maps-App unter <em>Gespeichert &rarr; Karten</em> abrufbar. Wenn du vorher „Route berechnen" gedr&uuml;ckt hast, ist auch die Tour-Linie in der KML enthalten.<br><br>
-          <strong>In Google Maps</strong> &ouml;ffnet die komplette Tour als Multi-Waypoint-Link (max. 9 Zwischenziele pro Link &ndash; bei l&auml;ngeren Touren werden mehrere Links angeboten).
-        </p>
       </div>
     </div>
   </div>
@@ -2092,7 +2119,7 @@ body:not([data-tab="uebersicht"]) .fc-hoch{display:none}
 <div class="modal-bg" id="gebieteSheet" role="dialog" aria-modal="true" aria-labelledby="gs-title" onclick="if(event.target===this)karteGebieteSchliessen()">
   <div class="modal" style="width:min(520px,100%)">
     <div class="modal-hd">
-      <h3 id="gs-title">Gebiete</h3>
+      <h3 id="gs-title">Gebiete verwalten</h3>
       <button class="modal-close" onclick="karteGebieteSchliessen()" aria-label="Schließen">&#10005;</button>
     </div>
     <div class="modal-bd">
@@ -2102,6 +2129,51 @@ body:not([data-tab="uebersicht"]) .fc-hoch{display:none}
     <div class="modal-ft">
       <button class="btn btn-clear" onclick="karteGebieteSchliessen()">Schlie&szlig;en</button>
       <button class="btn btn-save" onclick="karteGebietNeu()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Neues Gebiet zeichnen</button>
+    </div>
+  </div>
+</div>
+
+<!-- KARTE: HILFE -->
+<div class="modal-bg" id="karteHilfe" role="dialog" aria-modal="true" aria-labelledby="kh-title" onclick="if(event.target===this)karteHilfeSchliessen()">
+  <div class="modal" style="width:min(640px,100%)">
+    <div class="modal-hd">
+      <h3 id="kh-title"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>So funktioniert die Karte</h3>
+      <button class="modal-close" onclick="karteHilfeSchliessen()" aria-label="Schließen">&#10005;</button>
+    </div>
+    <div class="modal-bd k-hilfe">
+      <h4><span class="k-nr">1</span>Wer kommt in die Route?</h4>
+      <p>Drei Dinge bestimmen, welche Mitglieder ausgew&auml;hlt sind. Sie wirken zusammen:</p>
+      <ul>
+        <li><strong>Gebiet:</strong> eine Fl&auml;che auf der Karte (orange gestrichelt, mit Namen). Ist ein Gebiet gew&auml;hlt, kommen nur die Mitglieder darin in Frage. Das gew&auml;hlte Gebiet bleibt auf diesem Ger&auml;t erhalten, auch wenn die App neu startet &ndash; damit die Tour unterwegs nicht verschwindet.</li>
+        <li><strong>Filter:</strong> Suche, Bezirk, Anrede, Ehrenmitglied, Helga-Liste und Ortsteile.</li>
+        <li><strong>Aus der Tour genommen:</strong> Personen, die du in der Stoppliste mit &#10005; herausgenommen hast. Sie bleiben drau&szlig;en, bis du sie wieder aufnimmst &ndash; auch auf deinen anderen Ger&auml;ten.</li>
+      </ul>
+      <p>Die <strong>Auswahl-Zeile</strong> &uuml;ber der Karte zeigt immer, wie viele Mitglieder ausgew&auml;hlt sind und was gerade einschr&auml;nkt. Jedes Feld dort hat ein &#10005;; <strong>&bdquo;Alle Adressen zeigen&ldquo;</strong> schaltet alles auf einmal aus.</p>
+
+      <h4><svg class="ico" aria-hidden="true"><use href="#i-area"/></svg>Gebiet zeichnen</h4>
+      <p>&bdquo;Neu zeichnen&ldquo; startet das Zeichnen. Ein Tippen auf die Karte setzt einen Eckpunkt; einen Punkt ziehen verschiebt ihn, einen Punkt antippen bietet &bdquo;Punkt l&ouml;schen&ldquo; an, und die kleinen Kreise auf den Kanten f&uuml;gen einen Punkt ein. Mit &bdquo;Fertig&ldquo; vergibst du einen Namen. &bdquo;Verwalten&ldquo; zeigt alle gespeicherten Gebiete zum Umbenennen und L&ouml;schen. Nur Adressen mit Kartenpunkt lassen sich einem Gebiet zuordnen.</p>
+
+      <h4><span class="k-nr">2</span>Route</h4>
+      <p>&bdquo;Route berechnen&ldquo; legt eine Rundtour ab deiner Adresse fest, mit R&uuml;ckweg nach Hause. Die Reihenfolge richtet sich nach den echten Fahrradwegen (OpenStreetMap-Routing, es gehen nur Koordinaten raus). Bei gro&szlig;en Touren dauert das beim ersten Mal bis zu einer Minute, danach ist die Reihenfolge gespeichert. Ohne Netz wird nach Luftlinie gerechnet.</p>
+      <p>Nach dem Berechnen steht neben jedem Stopp die Nummer und der Name. Die Namen erscheinen, sobald du nah genug heranzoomst (Stra&szlig;enebene), damit sie sich nicht gegenseitig verdecken.</p>
+
+      <h4><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>Unterwegs am Handy</h4>
+      <p>Tippe in den <strong>Stopps der Route</strong> einen Eintrag an &ndash; Google Maps &ouml;ffnet sich mit Fahrrad-Navigation zu genau diesem Stopp. Wenn du da bist, zur&uuml;ck zur App, mit &#10003; abhaken und den n&auml;chsten Eintrag tippen. Das ist der zuverl&auml;ssigste Weg, weil Name und Adresse direkt aus der App kommen.</p>
+
+      <h4><span class="k-nr">3</span>Mitnehmen</h4>
+      <ul>
+        <li><strong>In Google Maps</strong> &ouml;ffnet die ganze Tour als Link (h&ouml;chstens 9 Zwischenziele pro Link &ndash; bei l&auml;ngeren Touren gibt es mehrere Teilstrecken unter den Stopps).</li>
+        <li><strong>GPX-Datei</strong> f&uuml;r Fahrrad-Apps. <strong>OsmAnd</strong> (kostenlos) zeigt jeden Stopp mit Namen; <strong>Komoot</strong> zeigt die Namen nur unzuverl&auml;ssig.</li>
+        <li><strong>MyMaps (KML):</strong> &Ouml;ffne <a href="https://www.google.com/maps/d/" target="_blank" rel="noopener">google.com/maps/d</a> &rarr; <em>Neue Karte erstellen</em> &rarr; <em>Importieren</em> &rarr; KML-Datei w&auml;hlen. Dann siehst du alle ausgew&auml;hlten Adressen als Pins mit Namen und Telefonnummer, ohne Begrenzung, und in der Google-Maps-App unter <em>Gespeichert &rarr; Karten</em>. Ist eine Route berechnet, ist auch die Tour-Linie dabei.</li>
+        <li><strong>Stopps drucken</strong> druckt die Stoppliste mit K&auml;stchen zum Abhaken (am iPhone als PDF).</li>
+      </ul>
+
+      <h4><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg>Vorbereitung</h4>
+      <p><strong>Adressen auf der Karte suchen</strong> fragt f&uuml;r jede ausgew&auml;hlte Adresse ohne Kartenpunkt den OpenStreetMap-Dienst ab (rund 1 Sekunde pro Adresse). Das ist nur beim ersten Mal und nach neuen oder ge&auml;nderten Adressen n&ouml;tig; danach ist alles gespeichert. Dabei wird auch deine eigene Adresse gesucht.</p>
+      <p><strong>Karte offline speichern</strong> l&auml;dt den Kartenausschnitt f&uuml;r unterwegs ohne Netz.</p>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-save" onclick="karteHilfeSchliessen()"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Verstanden</button>
     </div>
   </div>
 </div>
@@ -3589,21 +3661,79 @@ function karteFilterGeaendert(delay){
   karteFilterTimer = setTimeout(function(){ karteFilterTimer = null; karteRecalc(); }, delay || 0);
 }
 
-// Kurzinfo neben "Filter und Startadresse", damit man aktive Filter
-// auch im eingeklappten Zustand sieht (das Gebiet zeigt seine eigene Leiste)
-function karteFilterInfo(){
-  var el = document.getElementById('k-filter-info');
-  if (!el) return;
-  var aktiv = [];
-  if (document.getElementById('k-search').value.trim()) aktiv.push('Suche');
+// Auswahl-Zeile ueber der Karte: wie viele Mitglieder ausgewaehlt sind und ALLES,
+// was einschraenkt (Gebiet, Filter, Suche, Ortsteile, aus der Tour genommen),
+// jedes mit eigenem ✕, dazu „Alle Adressen zeigen“.
+function karteAuswahlRender(){
+  var zahl = document.getElementById('ka-zahl'), box = document.getElementById('ka-chips');
+  if (!zahl || !box) return;
+  var chips = [];
+  var chip = function(text, onclick, titel, art){
+    chips.push('<button type="button" class="ka-chip' + (art ? ' ' + art : '') + '" onclick="' + onclick + '" title="' + esc(titel) + '" aria-label="' + esc(text + ' – ' + titel) + '"><span>' + esc(text) + '</span>' + ico('x') + '</button>');
+  };
+  var g = karteState.gebiet;
+  if (g) chip('Gebiet: ' + (g.name || 'eingezeichnet, nicht gespeichert'), 'karteGebietAus()', 'Gebiet ausschalten', 'gebiet');
+  var q = (document.getElementById('k-search').value || '').trim();
+  if (q) chip('Suche: „' + q + '“', "karteFilterLeeren('k-search')", 'Suche löschen');
   var bz = document.getElementById('k-bz').value;
-  if (bz) aktiv.push(bz === '0' ? 'ohne Bezirk' : 'Bezirk ' + bz);
-  if (document.getElementById('k-anrede').value) aktiv.push(document.getElementById('k-anrede').value);
-  if (document.getElementById('k-ehren').value) aktiv.push('Ehren');
-  if (document.getElementById('k-helga').value) aktiv.push('Helga');
-  var oc = karteState.orteChecked || {};
-  if (Object.keys(oc).some(function(o){ return oc[o] === false; })) aktiv.push('Ortsteile');
-  el.textContent = aktiv.length ? '(aktiv: ' + aktiv.join(', ') + ')' : '(keine)';
+  if (bz) chip(bz === '0' ? 'ohne Bezirk' : 'Bezirk ' + bz, "karteFilterLeeren('k-bz')", 'Bezirk-Filter ausschalten');
+  var an = document.getElementById('k-anrede').value;
+  if (an) chip('Anrede: ' + an, "karteFilterLeeren('k-anrede')", 'Anrede-Filter ausschalten');
+  var eh = document.getElementById('k-ehren').value;
+  if (eh) chip(eh === 'ja' ? 'Nur Ehrenmitglieder' : 'Keine Ehrenmitglieder', "karteFilterLeeren('k-ehren')", 'Ehrenmitglied-Filter ausschalten');
+  var hg = document.getElementById('k-helga').value;
+  if (hg) chip(hg === 'ja' ? 'Nur Helga-Liste' : 'Nicht auf Helga-Liste', "karteFilterLeeren('k-helga')", 'Helga-Filter ausschalten');
+  var oc = karteState.orteChecked || {}, orte = Object.keys(oc);
+  var orteAn = orte.filter(function(o){ return oc[o] !== false; }).length;
+  if (orteAn < orte.length) chip('Ortsteile: ' + orteAn + ' von ' + orte.length, 'karteAllOrte(true)', 'Alle Ortsteile wieder einschalten');
+  var nEx = Object.keys(karteState.excluded).length;
+  if (nEx) chip(nEx + ' aus der Tour genommen', 'karteClearExcluded()', 'Alle wieder in die Tour aufnehmen', 'aus');
+  var n = karteState.filtered.length, total = members.length;
+  var ohne = karteState.filtered.filter(function(m){ return !(m.lat && m.lng); }).length;
+  zahl.innerHTML = (chips.length
+      ? '<span><b>' + n + ' von ' + total + '</b> Mitgliedern ausgewählt</span>'
+      : '<span><b>Alle ' + total + '</b> Mitglieder ausgewählt – nichts eingeschränkt</span>')
+    + (ohne ? '<small>' + ohne + ' davon noch ohne Kartenpunkt (siehe Vorbereitung)</small>' : '');
+  box.innerHTML = chips.join('');
+  document.getElementById('k-auswahl').classList.toggle('eingeschraenkt', chips.length > 0);
+  document.getElementById('ka-reset').hidden = !chips.length;
+}
+
+// ✕ an einem Filter in der Auswahl-Zeile
+function karteFilterLeeren(id){
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.value = '';
+  karteFilterGeaendert();
+}
+
+// „Alle Adressen zeigen“: Gebiet, Filter, Suche, Ortsteile und Ausnahmen auf einmal aus.
+// Rueckfrage, wenn ein ungespeichertes Gebiet verloren ginge oder Personen wieder in
+// die Tour kommen (das gilt auch auf den anderen Geraeten).
+function karteAlleAdressen(){
+  karteUngespeichertKlaeren().then(function(ok){
+    if (!ok) return;
+    var nEx = Object.keys(karteState.excluded).length;
+    var frage = nEx ? fcDialog({
+      titel: 'Alle Adressen zeigen?',
+      text: 'Gebiet, Filter und Suche werden ausgeschaltet. Außerdem kommen ' + (nEx === 1 ? '1 Person' : nEx + ' Personen')
+        + ', die aus der Tour genommen wurden, wieder dazu – auch auf deinen anderen Geräten.',
+      ico: 'refresh',
+      knoepfe: [{ text: 'Abbrechen', wert: false, stil: 's' }, { text: 'Alle zeigen', wert: true, stil: 'p', ico: 'check' }]
+    }) : Promise.resolve(true);
+    frage.then(function(ja){
+      if (!ja) return;
+      ['k-search', 'k-bz', 'k-anrede', 'k-ehren', 'k-helga'].forEach(function(id){ document.getElementById(id).value = ''; });
+      Object.keys(karteState.orteChecked || {}).forEach(function(o){ karteState.orteChecked[o] = true; });
+      karteRenderOrte();
+      if (nEx) { karteState.excluded = {}; karteSaveExcluded(); }
+      karteState.gebiet = null;
+      karteGebietAktivSichern();
+      karteGebietUiRender();
+      karteRecalc();
+      toast('Alle ' + members.length + ' Mitglieder ausgewählt');
+    });
+  });
 }
 
 function karteFiltered(){
@@ -3670,7 +3800,7 @@ function karteGroupPopup(g){
       +(m.ehren?' <span style="color:#C55A11;font-size:.7rem;font-weight:700">EHREN</span>':'')
       +(m.helga?' <span style="color:#375623;font-size:.7rem;font-weight:700">HELGA</span>':'')
       +(m.tel?'<br>📞 <a href="tel:'+esc(m.tel)+'">'+esc(m.tel)+'</a>':'')
-      +'<br><a style="color:#c0392b;cursor:pointer;font-size:.85rem" onclick="karteExcludeFromTour('+jsq(karteMemberKey(m))+');karteState.map.closePopup()">✕ Aus Tour entfernen</a>'
+      +'<br><a style="color:#c0392b;cursor:pointer;font-size:.85rem" onclick="karteExcludeFromTour('+jsq(karteMemberKey(m))+');karteState.map.closePopup()">✕ Aus der Tour nehmen</a>'
       +'</div>';
   }).join('');
   var maps = '<br><a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(karteMapsZiel(g))+'" target="_blank">📍 Adresse in Google Maps</a>';
@@ -3699,11 +3829,6 @@ function karteInit(){
   karteUpdateGeoInfo();
   karteRenderOrte();
   karteOfflineInfo();
-  // Handy: Filter einklappen, damit Karte und Tour ohne langes Scrollen sichtbar sind.
-  // Ohne Startadresse offen lassen, die braucht man zuerst.
-  if (window.matchMedia('(max-width:700px)').matches && localStorage.getItem('sgO_start')) {
-    document.getElementById('k-filter').open = false;
-  }
   document.getElementById('k-start').addEventListener('change', function(){
     var v = this.value.trim();
     localStorage.setItem('sgO_start', v);
@@ -3735,7 +3860,8 @@ function karteStoppAusschliessen(adrKey){
   stopp.g.members.forEach(function(m){ karteState.excluded[karteMemberKey(m)] = true; });
   karteSaveExcluded();
   karteRecalc({ still: true });
-  toast(stopp.g.members.length > 1 ? stopp.g.members.length + ' Personen dieser Adresse aus der Tour genommen' : 'Aus der Tour genommen');
+  toast((stopp.g.members.length > 1 ? stopp.g.members.length + ' Personen dieser Adresse aus der Tour genommen' : 'Aus der Tour genommen')
+    + ' – zurückholen in der Auswahl-Zeile oder in Kasten 1');
 }
 
 function karteIncludeAgain(key){
@@ -3750,33 +3876,39 @@ function karteClearExcluded(){
   karteRecalc({ still: true });
 }
 
+// „Aus der Tour genommen“ in Kasten 1: Namen mit ↻ zum Zurueckholen.
+// (Frueher als orange Box unter der Tour-Liste, dort fand man sie kaum.)
 function karteRenderExcludedBox(){
+  var box = document.getElementById('k-aus-box');
+  if (!box) return;
   var keys = Object.keys(karteState.excluded);
-  var tlist = document.getElementById('tour-list');
-  var old = tlist.querySelector('.excluded-box');
-  if (old) old.remove();
-  if (!keys.length) return;
-  // map keys → labels via current members
+  if (!keys.length) {
+    box.innerHTML = '<p class="k-aus-leer">Niemand. In den Stopps der Route nimmt &#10005; eine Adresse heraus.</p>';
+    return;
+  }
   var labelOf = {};
   members.forEach(function(m){ labelOf[karteMemberKey(m)] = m.name + (m.vor?', '+m.vor:'') + (m.ort?' ('+m.ort+')':''); });
-  var box = document.createElement('div');
-  box.className = 'excluded-box';
-  box.innerHTML = '<strong>'+keys.length+' ausgeschlossen:</strong> '
-    + '<a onclick="karteClearExcluded()" style="float:right;color:var(--green);cursor:pointer;font-size:.78rem">↻ Alle wieder einschließen</a>'
-    + '<div class="ex-list">'
+  box.innerHTML = '<div class="ex-list">'
     + keys.map(function(k){
         var lbl = labelOf[k] || k;
-        return '<span class="ex-item">'+esc(lbl)+'<button title="Wieder einschließen" onclick="karteIncludeAgain('+jsq(k)+')">↻</button></span>';
+        return '<span class="ex-item">' + esc(lbl) + '<button type="button" title="Wieder in die Tour aufnehmen" aria-label="' + esc(lbl) + ' wieder in die Tour aufnehmen" onclick="karteIncludeAgain(' + jsq(k) + ')">' + ico('refresh') + '</button></span>';
       }).join('')
-    + '</div>';
-  tlist.appendChild(box);
-  tlist.style.display = 'block';
+    + '</div>'
+    + '<div class="k-aus-fuss"><span>Gilt auch auf deinen anderen Geräten.</span>'
+    + '<button type="button" class="btn btn-clear btn-sm" onclick="karteClearExcluded()">' + ico('refresh') + 'Alle wieder aufnehmen</button></div>';
 }
 
 function karteUpdateGeoInfo(){
   var withGeo = members.filter(function(m){ return m.lat && m.lng; }).length;
   var el = document.getElementById('karte-geo-info');
-  if (el) el.textContent = withGeo + ' von ' + members.length + ' Adressen geocodiert';
+  if (el) el.textContent = withGeo + ' von ' + members.length + ' Adressen auf der Karte gefunden.'
+    + (withGeo < members.length ? ' Neue oder geänderte Adressen hier suchen lassen.' : '');
+}
+
+// Kennzahlen unter der Karte: „Noch keine Route“ oder Stopps und km
+function karteRouteStatus(){
+  var el = document.getElementById('k-route-stat');
+  if (el) el.classList.toggle('hat-route', !!(karteState.tour && karteState.tour.length > 1));
 }
 
 function karteApplyFilter(opts){
@@ -3784,21 +3916,21 @@ function karteApplyFilter(opts){
   if (!karteState.map) return;
   karteSyncCoords();
   karteState.filtered = karteFiltered();
-  karteFilterInfo();
+  karteGebietUiRender();   // Gebiet in Kasten 1 und Auswahl-Zeile
   var withGeo = karteState.filtered.filter(function(m){ return m.lat && m.lng; });
-  document.getElementById('k-stat-treffer').textContent = karteState.filtered.length;
-  document.getElementById('k-stat-geo').textContent = withGeo.length;
   karteState.markers.forEach(function(mk){ karteState.map.removeLayer(mk); });
   karteState.markers = [];
   if (karteState.routeLayer) { karteState.map.removeLayer(karteState.routeLayer); karteState.routeLayer = null; }
   karteResetRoadRoute();
-  // Tour-Liste nur verstecken wenn nicht aktiv UND keine Excluded
-  if (!karteState.tour && !Object.keys(karteState.excluded).length) {
+  // Stopps nur zeigen, wenn eine Route berechnet ist (vorher stand sonst eine
+  // leere Liste mit „Zurück nach Hause“ da)
+  if (!karteState.tour) {
     document.getElementById('tour-list').style.display = 'none';
     document.getElementById('tour-list-items').innerHTML = '';
   }
   document.getElementById('k-stat-tour').textContent = '–';
   document.getElementById('k-stat-km').textContent = '–';
+  karteRouteStatus();
   karteRenderExcludedBox();
   karteGebietZeigen();
   if (!withGeo.length) {
@@ -3881,41 +4013,53 @@ function karteGebieteSortieren(){
   karteState.gebiete.sort(function(a,b){ return String(a.name).localeCompare(String(b.name), 'de'); });
 }
 
-// Gebiets-Leiste einmalig als Steuerelement unten auf die Karte setzen
-function karteGebietLeisteEinhaengen(){
-  if (!karteState.map || karteState.gebietCtl) return;
-  var el = document.getElementById('k-gebiet-bar');
-  if (!el) return;
-  var Leiste = L.Control.extend({ onAdd: function(){ return el; } });
-  karteState.gebietCtl = new Leiste({ position: 'bottomleft' }).addTo(karteState.map);
-  L.DomEvent.disableClickPropagation(el);
-  L.DomEvent.disableScrollPropagation(el);
-}
-
-// Leiste auf der Karte und (falls offen) die Gebiete-Liste auf den Stand bringen
+// Gebiet in Kasten 1 („Wer kommt in die Route?“), die Auswahl-Zeile und (falls
+// offen) die Gebiete-Liste auf den Stand bringen
 function karteGebietUiRender(){
-  karteGebietLeisteEinhaengen();
   var akt = karteState.gebiet;
-  var bar = document.getElementById('k-gebiet-bar');
-  var txt = document.getElementById('kgb-txt');
-  if (bar && txt) {
-    var titel, zeile, kurz;
-    if (!akt) { titel = 'Kein Gebiet'; zeile = kurz = 'alle Adressen'; }
-    else {
-      var n = karteGebietAnzahl(akt.pts);
-      titel = akt.name || 'Eingezeichnetes Gebiet';
-      zeile = (akt.name ? '' : 'nicht gespeichert · ') + karteMitgliederText(n);
-      kurz = (akt.name ? '' : 'ungespeichert · ') + n + ' Mitgl.';
-    }
-    bar.classList.toggle('aktiv', !!akt);
-    // Am Handy ist wenig Platz: dort die kurze Zeile zeigen
-    txt.innerHTML = '<b>' + esc(titel) + '</b><small><span class="kgb-lang">' + esc(zeile) + '</span><span class="kgb-kurz">' + esc(kurz) + '</span></small>';
-    txt.title = titel + ' – ' + zeile;
-    document.getElementById('kgb-aus').hidden = !akt;
-    document.getElementById('kgb-save').hidden = !(akt && !akt.name);
+  var sel = document.getElementById('k-gebiet-sel');
+  if (sel) {
+    var geo = members.some(function(m){ return m.lat && m.lng; });
+    var html = '<option value="">Kein Gebiet – alle Adressen</option>';
+    if (akt && !akt.name) html += '<option value="neu">Eingezeichnetes Gebiet (nicht gespeichert)</option>';
+    karteState.gebiete.forEach(function(g, i){
+      html += '<option value="' + i + '">' + esc(g.name) + (geo ? ' (' + karteGebietAnzahl(g.pts) + ')' : '') + '</option>';
+    });
+    sel.innerHTML = html;
+    sel.value = !akt ? '' : (!akt.name ? 'neu' : String(karteGebietIndex(akt.name)));
   }
+  var info = document.getElementById('k-gebiet-info');
+  if (info) {
+    if (!akt) info.textContent = 'Kein Gebiet gewählt: alle Adressen kommen in Frage.';
+    else {
+      var drin = members.filter(function(m){ return m.lat && m.lng && kartePunktImGebiet(m.lat, m.lng, akt.pts); });
+      var aus = drin.filter(function(m){ return karteState.excluded[karteMemberKey(m)]; }).length;
+      info.textContent = (akt.name ? '' : 'Nicht gespeichert · ') + karteMitgliederText(drin.length) + ' im Gebiet'
+        + (aus ? ', davon ' + aus + ' aus der Tour genommen' : '') + ' · orange Fläche auf der Karte';
+    }
+    info.classList.toggle('aktiv', !!akt);
+  }
+  var b = document.getElementById('kg-bearb'), s = document.getElementById('kg-save');
+  if (b) b.hidden = !akt;
+  if (s) s.hidden = !(akt && !akt.name);
+  karteAuswahlRender();
   var sh = document.getElementById('gebieteSheet');
   if (sh && sh.classList.contains('open')) karteGebieteListeRender();
+}
+
+// Auswahlliste „Gebiet“ in Kasten 1
+function karteGebietWahl(v){
+  if (v === 'neu') return;
+  karteGebietVerwenden(v === '' ? -1 : parseInt(v, 10));
+}
+
+// „Bearbeiten“ in Kasten 1: das gerade gewaehlte Gebiet
+function karteGebietBearbeitenAktiv(){
+  var akt = karteState.gebiet;
+  if (!akt) return;
+  if (!akt.name) { karteGebietBearbeiten(-1); return; }
+  var i = karteGebietIndex(akt.name);
+  if (i >= 0) karteGebietBearbeiten(i);
 }
 
 function karteGebietZeigen(){
@@ -3959,9 +4103,9 @@ function karteUngespeichertKlaeren(){
 function karteGebietAus(){
   if (!karteState.gebiet) return;
   karteUngespeichertKlaeren().then(function(ok){
-    if (!ok) return;
+    if (!ok) { karteGebietUiRender(); return; }
     karteGebietSetzen(null);
-    toast('Gebiet aus – wieder alle Adressen');
+    toast('Gebiet ausgeschaltet');
   });
 }
 
@@ -4019,9 +4163,10 @@ function karteGebietVerwenden(i){
   if (i >= 0 && !g) return;
   var name = g ? g.name : null;
   karteUngespeichertKlaeren().then(function(ok){
-    if (!ok) return;
+    // Abgebrochen: Auswahlliste in Kasten 1 wieder auf das aktive Gebiet stellen
+    if (!ok) { karteGebietUiRender(); return; }
     karteGebieteSchliessen();
-    if (name === null) { karteGebietSetzen(null); toast('Kein Gebiet – alle Adressen'); return; }
+    if (name === null) { karteGebietSetzen(null); toast('Kein Gebiet gewählt'); return; }
     var j = karteGebietIndex(name);
     if (j < 0) { toast('Das Gebiet gibt es nicht mehr', true); return; }
     var gg = karteState.gebiete[j];
@@ -4431,7 +4576,7 @@ async function karteGeocodeAll(){
     });
     if (!todo.length) {
       // Meldung zur Startadresse nicht gleich wieder ueberschreiben
-      if (!sp) toast('Alle gefilterten Adressen sind bereits geocodiert' + (karteState.startCoord?'':' – Startadresse fehlt noch'));
+      if (!sp) toast('Alle ausgewählten Adressen sind schon auf der Karte' + (karteState.startCoord?'':' – deine Adresse (Start und Ziel) fehlt noch'));
       return;
     }
     var prog = document.getElementById('k-progress');
@@ -4446,14 +4591,13 @@ async function karteGeocodeAll(){
         else { fail++; }
       } catch(e){ console.warn('Geocode-Fehler:', m.str, e); fail++; }
       bar.style.width = Math.round((i+1)/todo.length*100)+'%';
-      document.getElementById('k-stat-geo').textContent =
-        members.filter(function(x){ return x.lat && x.lng; }).length;
+      karteUpdateGeoInfo();
       await karteSleep(1100);
     }
     karteSaveGeocache();
     prog.style.display = 'none';
     bar.style.width = '0%';
-    toast(ok + ' geocodiert' + (fail ? ', ' + fail + ' nicht gefunden' : ''));
+    toast(ok + ' Adressen auf der Karte gefunden' + (fail ? ', ' + fail + ' nicht gefunden' : ''));
     karteUpdateGeoInfo();
     karteApplyFilter();
   } finally {
@@ -4579,8 +4723,14 @@ function karteCalcRoute(opts){
   opts = (opts && opts.still !== undefined) ? opts : {};
   if (!karteState.map) { toast('Karte noch nicht geladen', true); return; }
   if (!karteState.startCoord) {
-    document.getElementById('k-filter').open = true;
-    toast('Bitte Startadresse eintragen und "Adressen geocoden" klicken', true);
+    var st = document.getElementById('k-start');
+    if (!st.value.trim()) {
+      st.focus();
+      toast('Bitte zuerst deine Adresse unter „Start und Ziel“ eintragen', true);
+    } else {
+      document.getElementById('k-box-vor').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toast('Deine Adresse ist noch nicht auf der Karte: unter „Vorbereitung“ „Adressen auf der Karte suchen“ tippen', true);
+    }
     return;
   }
   var withGeo = karteState.filtered.filter(function(m){ return m.lat && m.lng; });
@@ -4589,8 +4739,9 @@ function karteCalcRoute(opts){
     karteState.tour = null;
     karteState.optReq = (karteState.optReq || 0) + 1;
     document.getElementById('tour-list-items').innerHTML = '';
-    if (!Object.keys(karteState.excluded).length) document.getElementById('tour-list').style.display = 'none';
-    toast('Keine geocodierten Adressen im Filter', true);
+    document.getElementById('tour-list').style.display = 'none';
+    karteRouteStatus();
+    toast('Keine der ausgewählten Adressen hat einen Kartenpunkt', true);
     return;
   }
   // Pro Adresse einen Stopp — mehrere Personen an einer Adresse werden zu einer Gruppe.
@@ -4630,7 +4781,7 @@ function karteCalcRoute(opts){
         +(m.ehren?' <span style="color:#C55A11;font-size:.7rem;font-weight:700">EHREN</span>':'')
         +(m.helga?' <span style="color:#375623;font-size:.7rem;font-weight:700">HELGA</span>':'')
         +(m.tel?'<br>📞 <a href="tel:'+esc(m.tel)+'">'+esc(m.tel)+'</a>':'')
-        +'<br><a style="color:#c0392b;cursor:pointer;font-size:.85rem" onclick="karteExcludeFromTour('+jsq(karteMemberKey(m))+');karteState.map.closePopup()">✕ Aus Tour entfernen</a>'
+        +'<br><a style="color:#c0392b;cursor:pointer;font-size:.85rem" onclick="karteExcludeFromTour('+jsq(karteMemberKey(m))+');karteState.map.closePopup()">✕ Aus der Tour nehmen</a>'
         +'</div>';
     }).join('');
     var popupNav = 'https://www.google.com/maps/dir/?api=1&travelmode=bicycling&destination='+encodeURIComponent(karteMapsZiel(p));
@@ -4677,7 +4828,7 @@ function karteCalcRoute(opts){
       +'<span class="leg">'+leg+' km</span>'
       +'<button class="btn-done" onclick="event.stopPropagation();karteErledigtToggle(this.closest(\'li\').dataset.key)">✓</button>'
       +telBtn
-      +'<button class="btn-excl" title="Stopp aus der Tour entfernen" onclick="event.stopPropagation();karteStoppAusschliessen(this.closest(\'li\').dataset.key)">✕</button>'
+      +'<button class="btn-excl" title="Aus der Tour nehmen" onclick="event.stopPropagation();karteStoppAusschliessen(this.closest(\'li\').dataset.key)">✕</button>'
       +'<span class="nav-hint" title="Antippen für Navigation">▶</span>'
       +'</li>';
   }
@@ -4689,6 +4840,7 @@ function karteCalcRoute(opts){
   document.getElementById('k-stat-tour').textContent = stopsTxt;
   document.getElementById('k-stat-km').textContent = totalKm.toFixed(1);
   karteState.tour = tour;
+  karteRouteStatus();
   // Auf dem iPhone die PDF-Bibliothek schon jetzt laden (siehe pdfTeilen)
   if (istIOS()) pdfLibLaden().catch(function(){});
   karteRenderExcludedBox();
@@ -4881,7 +5033,7 @@ function karteFetchRoadRoute(tour, opts){
     if ((e && e.stale) || reqId !== karteState.roadReq) return;
     if (art) art.textContent = 'Luftlinie';
     // Offline ist kein Fehler: Reihenfolge, Liste und Navigation gehen trotzdem
-    if (navigator.onLine === false) toast('Offline – Strecke als Luftlinie, Tour-Liste funktioniert normal');
+    if (navigator.onLine === false) toast('Offline – Strecke als Luftlinie, die Stopps funktionieren normal');
     else toast('Fahrradstrecke nicht verfügbar – Tour bleibt in Luftlinie', true);
   });
 }
@@ -4893,7 +5045,7 @@ function karteExportKML(){
   // Wenn eine Tour berechnet wurde, fügen wir zusätzlich eine LineString hinzu.
   var filtered = karteFiltered();
   var withGeo = filtered.filter(function(m){ return m.lat && m.lng; });
-  if (!withGeo.length) { toast('Keine geocodierten Adressen im Filter – erst geocoden', true); return; }
+  if (!withGeo.length) { toast('Keine der ausgewählten Adressen hat einen Kartenpunkt – erst „Adressen auf der Karte suchen“', true); return; }
   var groups = karteGroupByAddress(withGeo);
 
   function xe(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -5347,7 +5499,7 @@ async function karteOfflineLaden(){
   if (karteOfflineLaeuft) { toast('Offline-Karte wird bereits geladen', true); return; }
   if (!('caches' in window)) { toast('Dieser Browser kann keine Offline-Karte speichern', true); return; }
   var gebiet = karteOfflineKacheln(), urls = gebiet.urls;
-  if (!urls.length) { toast('Erst Adressen geocoden', true); return; }
+  if (!urls.length) { toast('Erst „Adressen auf der Karte suchen“ (Vorbereitung)', true); return; }
   if (navigator.onLine === false) { toast('Kein Netz – Offline-Karte bitte im WLAN speichern', true); return; }
   // Liegt eine Adresse weit ausserhalb, wird das Gebiet riesig
   if (urls.length > 5000) { toast('Gebiet zu groß (' + urls.length + ' Kartenteile) – liegt eine Adresse weit außerhalb? Bitte Adressen prüfen.', true); return; }
@@ -5357,7 +5509,7 @@ async function karteOfflineLaden(){
     hinweis = '\n\n⚠ ' + gebiet.ausreisser.length + ' Punkt' + (gebiet.ausreisser.length === 1 ? ' liegt' : 'e liegen') + ' weit außerhalb und ' + (gebiet.ausreisser.length === 1 ? 'bleibt' : 'bleiben') + ' draußen – wahrscheinlich falsch gefunden:\n'
       + gebiet.ausreisser.slice(0, 8).map(function(a){ return '• ' + a.label + ' (' + Math.round(a.km) + ' km entfernt)'; }).join('\n')
       + (gebiet.ausreisser.length > 8 ? '\n• … und ' + (gebiet.ausreisser.length - 8) + ' weitere' : '')
-      + '\nTipp: Adresse im Bearbeiten-Fenster prüfen (Ort, PLZ), dann „Adressen geocoden“.';
+      + '\nTipp: Adresse im Bearbeiten-Fenster prüfen (Ort, PLZ), dann „Adressen auf der Karte suchen“.';
   }
   if (karteState.startCoord) {
     hinweis = '\n\nDein Zuhause (Startadresse) und der Weg ins Verteilgebiet sind mit dabei.' + hinweis;
@@ -6452,13 +6604,13 @@ function fcSchnellaktionen(m){
   setz('e-act-mail', m.email ? 'mailto:'+String(m.email).trim() : '');
   setz('e-act-nav', m.str ? 'https://www.google.com/maps/dir/?api=1&travelmode=bicycling&destination='+encodeURIComponent(karteMapsZiel(m)) : '');
   var k=document.getElementById('e-act-karte');
-  if(k){ var c=fcKoordinaten(m); k.classList.toggle('off',!c); k.disabled=!c; k.title=c?'Adresse auf der Karte zeigen':'Noch nicht auf der Karte (zuerst unter Karte geocoden)'; }
+  if(k){ var c=fcKoordinaten(m); k.classList.toggle('off',!c); k.disabled=!c; k.title=c?'Adresse auf der Karte zeigen':'Noch nicht auf der Karte (unter Karte → Vorbereitung „Adressen auf der Karte suchen“)'; }
 }
 
 function fcZeigeAufKarte(){
   if(editIdx<0) return;
   var m=members[editIdx], c=fcKoordinaten(m);
-  if(!c){ toast('Diese Adresse ist noch nicht auf der Karte. Unter „Karte“ zuerst „Adressen geocoden“.', true); return; }
+  if(!c){ toast('Diese Adresse ist noch nicht auf der Karte. Unter „Karte“ → Vorbereitung „Adressen auf der Karte suchen“ tippen.', true); return; }
   closeModal();
   showTab('karte',null,'bn-karte');
   var versuche=0;
@@ -6473,11 +6625,13 @@ function fcZeigeAufKarte(){
   setTimeout(zeigen,200);
 }
 
-// Karte auf dem Handy: Filter-Blatt schließen (am PC bleibt der Filter offen)
-function fcKarteFilterZu(){
-  var d=document.getElementById('k-filter');
-  if(d && window.matchMedia('(max-width:700px)').matches) d.open=false;
-}
+// Früher: Filter-Blatt der Karte am Handy schließen. Der Filter steht jetzt fest in
+// Kasten 1; die Funktion bleibt als leerer Aufruf für die Gebiet-Funktionen.
+function fcKarteFilterZu(){}
+
+// Karte: Hilfe-Fenster („So funktioniert die Karte“)
+function karteHilfeOeffnen(){ document.getElementById('karteHilfe').classList.add('open'); }
+function karteHilfeSchliessen(){ document.getElementById('karteHilfe').classList.remove('open'); }
 
 // --- Eigener Rückfrage-Dialog: liefert ein Promise mit dem Wert des Knopfs (Abbruch: null) ---
 var fcDialogResolve=null, fcDialogFokus=null;
@@ -6543,13 +6697,12 @@ document.addEventListener('keydown', function(e){
   if(e.key==='Escape'){
     if(offen('fcDialog')){ fcDialogSchliessen(null); return; }
     if(offen('gebieteSheet')){ karteGebieteSchliessen(); return; }
+    if(offen('karteHilfe')){ karteHilfeSchliessen(); return; }
     if(offen('moreSheet')){ closeMoreSheet(); return; }
     if(offen('kingModal')){ closeKingModal(); return; }
     if(offen('syncModal')){ closeSyncModal(); return; }
     if(offen('inviteModal')){ closeInviteModal(); return; }
     if(offen('editModal')){ closeModal(); return; }
-    var kf=document.getElementById('k-filter');
-    if(kf && kf.open && window.matchMedia('(max-width:700px)').matches){ kf.open=false; }
     return;
   }
   if(e.key==='Enter' && e.target && e.target.tagName==='INPUT' && !e.isComposing){
