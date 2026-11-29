@@ -851,6 +851,46 @@ tbody td a:hover{text-decoration:underline}
 .king-tbl .note{color:var(--ink2);font-size:.9rem;font-style:italic}
 .king-tbl .actions{white-space:nowrap;text-align:right;width:64px}
 .king-empty{padding:2rem;text-align:center;color:var(--ink2);font-style:italic}
+/* Festvorstand: je Jahr ein <tbody>, Farbton im Wechsel, Vertreter in Messing */
+.fv-wrap{overflow-x:auto;border-radius:0 0 var(--r) var(--r)}
+.fv-tbl{width:100%;border-collapse:collapse;font-size:.95rem;table-layout:fixed}
+.fv-c-jahr{width:8.5rem}.fv-c-fn{width:9.5rem}
+.fv-tbl thead th{background:var(--surface2);color:var(--ink2);padding:.7rem .8rem;text-align:left;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;border-bottom:1px solid var(--line2)}
+.fv-tbl td{padding:.4rem .8rem;vertical-align:top;line-height:1.4;border-bottom:0}
+/* Trennlinie nur zwischen den Funktionen, Vertreter bleibt bei seiner Funktion */
+.fv-tbl tr:not(:first-child):not(.fv-vt) td{border-top:1px solid var(--line)}
+.fv-tbl tbody.fv-a td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.fv-tbl tbody.fv-b td{background:transparent}
+.fv-tbl tbody + tbody tr:first-child td{border-top:2px solid var(--line2)}
+.fv-tbl tbody tr:first-child td{padding-top:.65rem}
+.fv-tbl tbody tr:last-child td{padding-bottom:.7rem}
+.fv-jahr{border-right:1px solid var(--line)}
+.fv-yr{display:block;font-weight:750;font-size:1.3rem;line-height:1.15;color:var(--title);font-variant-numeric:tabular-nums}
+.fv-sub{display:block;font-size:.78rem;color:var(--ink2);margin-top:.2rem}
+.fv-notiz{display:block;font-size:.78rem;color:var(--ink2);font-style:italic;margin-top:.3rem;line-height:1.35}
+.fv-jahr .btn-edit{margin-top:.5rem}
+.fv-fn{font-weight:650;color:var(--ink)}
+.fv-tbl tr.fv-vt td{padding-top:0}
+.fv-tbl tr.fv-vt .fv-fn{padding-left:1.7rem;font-weight:550;font-size:.85rem;color:var(--brass)}
+.fv-tbl tr.fv-vt .fv-nm{font-size:.9rem;color:var(--brass)}
+.fv-tbl .fv-link{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(--accent);cursor:pointer;font-weight:600}
+.fv-tbl tr.fv-vt .fv-link{color:var(--brass);border-bottom-color:var(--brass)}
+.fv-tbl .fv-link:hover{border-bottom-style:solid}
+.fv-hinweis{font-size:.85rem;color:var(--ink2);margin:.9rem 0 .5rem}
+.fv-fgrid .fv-lbl-v{color:var(--brass)}
+@media (max-width:700px){
+  .fv-c-jahr{width:4.7rem}.fv-c-fn{width:6.4rem}
+  .fv-tbl{font-size:.88rem}
+  .fv-tbl td{padding:.36rem .45rem}
+  .fv-tbl thead th{padding:.6rem .45rem;font-size:.7rem}
+  .fv-yr{font-size:1.05rem}
+  .fv-sub,.fv-notiz{font-size:.72rem}
+  .fv-tbl tr.fv-vt .fv-fn{padding-left:.9rem;font-size:.8rem}
+  .fv-tbl tr.fv-vt .fv-nm{font-size:.84rem}
+  /* Fenster: Namen und Vertreter untereinander, sonst werden lange Namen abgeschnitten */
+  #fv-aemter{grid-template-columns:minmax(0,1fr)}
+  #fv-aemter .fg:nth-child(even){margin-bottom:.6rem}
+}
 /* Einladen */
 .inv-url{width:100%;font-family:var(--f-mono);font-size:.84rem;color:var(--ink);word-break:break-all}
 .inv-status{font-size:.92rem;color:var(--ok);font-weight:700;text-align:center;margin-top:.75rem;min-height:1.2em}
@@ -1312,6 +1352,7 @@ body:not([data-tab="uebersicht"]) .fc-hoch{display:none}
   <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/></symbol>
   <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4.5c3-1.5 5 1.5 8 0s4-1 6-.5v9c-2-.5-3-1-6 .5s-5-1.5-8 0"/></symbol>
   <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L3 10.5l7 3 3 7zM10 13.5L21 3"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
@@ -1363,6 +1404,7 @@ body:not([data-tab="uebersicht"]) .fc-hoch{display:none}
     <button class="tab" onclick="showTab('eingabe',this)"><svg class="ico" aria-hidden="true"><use href="#i-userplus"/></svg>Neues Mitglied</button>
     <button class="tab" onclick="showTab('bezirke',this)"><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg>Bezirke</button>
     <button class="tab" onclick="showTab('koenige',this)"><svg class="ico" aria-hidden="true"><use href="#i-crown"/></svg>K&ouml;nige</button>
+    <button class="tab" onclick="showTab('festvorstand',this)"><svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg>Festvorstand</button>
     <span class="tab-sep" aria-hidden="true"></span>
     <button class="tab" onclick="showTab('karte',this)"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg>Karte und Route</button>
     <span class="tab-sep" aria-hidden="true"></span>
@@ -1575,6 +1617,41 @@ body:not([data-tab="uebersicht"]) .fc-hoch{display:none}
               </tr>
             </thead>
             <tbody id="king-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FESTVORSTAND -->
+  <div class="sec" id="sec-festvorstand">
+    <div class="card">
+      <div class="card-hd">
+        <h2><svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg>Festvorstand</h2>
+        <span id="fv-count" style="font-size:.8rem;opacity:.8">0</span>
+      </div>
+      <div class="card-bd">
+        <div class="king-toolbar">
+          <input id="fv-search" type="search" placeholder="Suche: Jahr oder Name …" aria-label="Festvorstand durchsuchen" oninput="renderFestvorstand()">
+          <button class="btn btn-save" onclick="openFvEdit(-1)"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Neuer Festvorstand</button>
+          <button class="btn btn-import" onclick="document.getElementById('fv-file-input').click()"><svg class="ico" aria-hidden="true"><use href="#i-import"/></svg>CSV importieren</button>
+          <button class="btn btn-clear" onclick="exportFvCSV()"><svg class="ico" aria-hidden="true"><use href="#i-export"/></svg>CSV exportieren</button>
+          <input type="file" id="fv-file-input" accept=".csv,.txt" style="display:none" onchange="importFvCSVFile(event)">
+        </div>
+        <p style="font-size:.82rem;color:var(--grey700);margin-bottom:.85rem;line-height:1.5">
+          Jahr = Sch&uuml;tzenfest. Gew&auml;hlt wird in der Generalversammlung im Herbst davor. Gr&uuml;ne, unterstrichene Namen stehen so in der Adressliste &ndash; ein Klick &ouml;ffnet den Eintrag.
+        </p>
+        <div class="fv-wrap">
+          <table class="fv-tbl">
+            <colgroup><col class="fv-c-jahr"><col class="fv-c-fn"><col></colgroup>
+            <thead>
+              <tr>
+                <th>Jahr</th>
+                <th>Funktion</th>
+                <th>Namen</th>
+              </tr>
+            </thead>
+            <tbody id="fv-tbody"></tbody>
           </table>
         </div>
       </div>
@@ -2095,6 +2172,35 @@ body:not([data-tab="uebersicht"]) .fc-hoch{display:none}
   </div>
 </div>
 
+<!-- FESTVORSTAND-EDIT MODAL -->
+<div class="modal-bg" id="fvModal" onclick="if(event.target===this)closeFvModal()">
+  <div class="modal" style="width:min(720px,100%)">
+    <div class="modal-hd">
+      <h3 id="fv-modal-title">Festvorstand</h3>
+      <button class="modal-close" onclick="closeFvModal()" aria-label="Schließen">&#10005;</button>
+    </div>
+    <div class="modal-bd">
+      <div class="fgrid fv-fgrid">
+        <div class="fg"><label for="fv-jahr">Jahr des Sch&uuml;tzenfests *</label>
+          <input type="number" id="fv-jahr" placeholder="2027" inputmode="numeric"></div>
+        <div class="fg"><label for="fv-gewaehlt">Gew&auml;hlt am</label>
+          <input type="text" id="fv-gewaehlt" placeholder="28.11.2026"></div>
+      </div>
+      <p class="fv-hinweis">Mehrere Namen mit Komma trennen.</p>
+      <div class="fgrid fv-fgrid" id="fv-aemter"></div>
+      <div class="fgrid fv-fgrid">
+        <div class="fg" style="grid-column:1 / -1"><label for="fv-notiz">Notiz</label>
+          <input type="text" id="fv-notiz" placeholder="bis 2022 im Amt (Corona)"></div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-danger" id="fv-del-btn" onclick="deleteFv()" style="display:none" aria-label="Festvorstand löschen"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg><span>L&ouml;schen</span></button>
+      <button class="btn btn-clear" onclick="closeFvModal()">Abbrechen</button>
+      <button class="btn btn-save" onclick="saveFvEdit()"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Speichern</button>
+    </div>
+  </div>
+</div>
+
 <!-- MOBILE "MEHR"-SHEET -->
 <div class="modal-bg" id="moreSheet" onclick="if(event.target===this)closeMoreSheet()">
   <div class="modal" style="width:min(460px,100%)">
@@ -2106,6 +2212,7 @@ body:not([data-tab="uebersicht"]) .fc-hoch{display:none}
       <div class="more-group">Mitglieder</div>
       <button class="more-item" onclick="closeMoreSheet();showTab('eingabe',null,'bn-more')"><svg class="ico" aria-hidden="true"><use href="#i-userplus"/></svg>Neues Mitglied<svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
       <button class="more-item" onclick="closeMoreSheet();showTab('koenige',null,'bn-more')"><svg class="ico" aria-hidden="true"><use href="#i-crown"/></svg>K&ouml;nige<svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+      <button class="more-item" onclick="closeMoreSheet();showTab('festvorstand',null,'bn-more')"><svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg>Festvorstand<svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
       <button class="more-item" onclick="closeMoreSheet();document.getElementById('antrag-file-input').click()"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg>Antrag importieren<svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
       <button class="more-item" onclick="closeMoreSheet();openInviteModal()"><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg>Einladen<svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
       <div class="more-group">Daten</div>
@@ -2201,6 +2308,8 @@ var nextNr = 1;
 var editIdx = -1;
 var kings = [];     // Schuetzenkoenige: {jahr,koenig_vor,koenig_nach,koenigin_vor,koenigin_nach,notiz}
 var kingEditIdx = -1;
+var festvorstand = [];  // Festvorstaende je Schuetzenfest: {jahr, gewaehlt, notiz, oberst, oberst_v, …} (Namen mit Komma getrennt)
+var fvEditIdx = -1;
 
 // Header-Normalisierung: Umlaute, Sonderzeichen, Case und Encoding-Korruption ignorieren.
 // So findet mkM "Straße" auch als "Strasse", "straße", "Stra�e" (Replacement-Char nach Excel-CSV),
@@ -2281,6 +2390,7 @@ function init(){
   members = [];
   nextNr = 1;
   kings = [];
+  festvorstand = [];
   slimSnapshots();
   try{
     var raw=localStorage.getItem('sgO_members');
@@ -2289,6 +2399,10 @@ function init(){
   try{
     var rawK=localStorage.getItem('sgO_kings');
     if(rawK){var k=JSON.parse(rawK);if(Array.isArray(k)) kings=k;}
+  }catch(e){}
+  try{
+    var rawF=localStorage.getItem('sgO_festvorstand');
+    if(rawF){var fv=JSON.parse(rawF);if(Array.isArray(fv)) festvorstand=fv;}
   }catch(e){}
   // Fallback auf ADDR_DATA nur falls vorhanden (i.d.R. leer aus Datenschutz-Gruenden).
   if(!members.length && ADDR_DATA && ADDR_DATA.length){
@@ -2356,6 +2470,7 @@ function migrateGebdat(){
 function renderAll(){
   renderStats();renderTable();renderBezirke();renderRecent();
   if(typeof renderKings==='function') renderKings();
+  if(typeof renderFestvorstand==='function') renderFestvorstand();
   if(typeof renderStart==='function') renderStart();
   document.getElementById('hdrbadge').textContent=members.length+' Einträge';
   // Welcome-Banner ein/ausblenden je nach Daten-Stand
@@ -5828,6 +5943,7 @@ function syncApplyServerData(data, opts){
   if(syncEditOpen()){
     document.getElementById('editModal').classList.remove('open'); editIdx = -1;
     document.getElementById('kingModal').classList.remove('open'); kingEditIdx = -1;
+    document.getElementById('fvModal').classList.remove('open'); fvEditIdx = -1;
     toast('Neuer Stand vom Server – Bearbeiten-Fenster wurde geschlossen', true);
   }
   if(!opts.keepRev){
@@ -5869,6 +5985,12 @@ function syncApplyServerData(data, opts){
   if(Array.isArray(data.kings)){
     kings = data.kings;
     try{localStorage.setItem('sgO_kings',JSON.stringify(kings));}catch(e){}
+  }
+  // Festvorstand: Feld vorhanden -> uebernehmen; fehlt es (aeltere Serverdaten),
+  // lokalen Stand behalten
+  if(Array.isArray(data.festvorstand)){
+    festvorstand = data.festvorstand;
+    try{localStorage.setItem('sgO_festvorstand',JSON.stringify(festvorstand));}catch(e){}
   }
   // localStorage speichern, aber NICHT direkt wieder pushen
   try{
@@ -5915,6 +6037,8 @@ function syncCollectPayload(){
   // nach dem Loeschen, andere Geraete behalten ihren alten Stand und laden ihn
   // beim naechsten Speichern wieder hoch.
   pl.kings = Array.isArray(kings) ? kings : [];
+  // Festvorstand ebenso immer mitschicken (auch leer)
+  pl.festvorstand = Array.isArray(festvorstand) ? festvorstand : [];
   try{var g=localStorage.getItem('sgO_geocache');if(g)pl.geocache=JSON.parse(g);}catch(e){}
   try{var x=localStorage.getItem('sgO_excluded');if(x)pl.excluded=JSON.parse(x);}catch(e){}
   // Gespeicherte Gebiete immer mitschicken (auch leer), sonst kommt ein
@@ -6123,7 +6247,7 @@ function syncCheckServer(headOnly){
 }
 
 function syncEditOpen(){
-  return ['editModal','kingModal'].some(function(id){
+  return ['editModal','kingModal','fvModal'].some(function(id){
     var el = document.getElementById(id);
     return el && el.classList.contains('open');
   });
@@ -6501,6 +6625,276 @@ function importKingsCSVFile(ev){
   reader.readAsArrayBuffer(file);
 }
 
+// === Festvorstand =========================================================
+// Ein Eintrag je Schuetzenfest. Je Amt ein Feld mit Namen (Komma getrennt)
+// und ein Feld "_v" fuer die Vertreter.
+var FV_AEMTER = [
+  {k:'oberst',     ein:'Oberst',     mehr:'Oberst'},
+  {k:'hauptmann',  ein:'Hauptmann',  mehr:'Hauptmann'},
+  {k:'adjutanten', ein:'Adjutant',   mehr:'Adjutanten'},
+  {k:'faehnriche', ein:'Fähnrich',   mehr:'Fähnriche'},
+  {k:'altefahne',  ein:'Alte Fahne', mehr:'Alte Fahne'},
+  {k:'festordner', ein:'Festordner', mehr:'Festordner'}
+];
+
+function fvCsvKoepfe(){
+  var h = ['Jahr','Gewählt am'];
+  FV_AEMTER.forEach(function(a){ h.push(a.mehr, a.mehr+' Vertreter'); });
+  h.push('Notiz');
+  return h;
+}
+
+function fvNamen(s){
+  return String(s||'').split(',').map(function(x){return x.trim();}).filter(Boolean);
+}
+
+function persistFestvorstand(){
+  try{localStorage.setItem('sgO_festvorstand', JSON.stringify(festvorstand));}catch(e){}
+  if(typeof syncTriggerPush==='function') syncTriggerPush();
+}
+
+// Name -> Index in der Adressliste. Genau "Vorname Nachname"; ein Zusatz in
+// Klammern wie "(Welbergen)" zaehlt nicht mit, hilft aber bei gleichen Namen
+// (dann muss er in Ort oder Strasse vorkommen). Bleibt es mehrdeutig: kein Link.
+function fvMatchMember(name){
+  var s = String(name||'');
+  var zusatz = ((s.match(/\(([^)]*)\)/)||[])[1]||'').trim().toLowerCase();
+  var n = s.replace(/\s*\([^)]*\)\s*/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
+  if(!n) return -1;
+  var treffer = [];
+  for(var i=0;i<members.length;i++){
+    var full = ((members[i].vor||'').trim()+' '+(members[i].name||'').trim()).replace(/\s+/g,' ').toLowerCase();
+    if(full===n) treffer.push(i);
+  }
+  if(treffer.length>1 && zusatz){
+    treffer = treffer.filter(function(i){ return ((members[i].ort||'')+' '+(members[i].str||'')).toLowerCase().indexOf(zusatz)!==-1; });
+  }
+  return treffer.length===1 ? treffer[0] : -1;
+}
+
+function fvNamenHtml(s){
+  return fvNamen(s).map(function(nm){
+    var idx = fvMatchMember(nm);
+    if(idx>=0) return '<a class="fv-link" onclick="openEdit('+idx+')" title="Adresse anzeigen">'+esc(nm)+'</a>';
+    return esc(nm);
+  }).join(', ');
+}
+
+function renderFestvorstand(){
+  var tbl = document.querySelector('#sec-festvorstand .fv-tbl');
+  var cnt = document.getElementById('fv-count');
+  if(!tbl) return;
+  var q = (document.getElementById('fv-search').value||'').toLowerCase().trim();
+  // Neuestes Jahr oben
+  var sorted = festvorstand.slice().sort(function(a,b){return (b.jahr||0)-(a.jahr||0);});
+  var filtered = !q ? sorted : sorted.filter(function(f){
+    var hay = [f.jahr, f.gewaehlt, f.notiz];
+    FV_AEMTER.forEach(function(a){ hay.push(f[a.k], f[a.k+'_v']); });
+    return hay.join(' ').toLowerCase().indexOf(q)!==-1;
+  });
+  cnt.textContent = festvorstand.length + ' Festvorst' + (festvorstand.length===1?'and':'ände');
+  Array.prototype.slice.call(tbl.tBodies).forEach(function(tb){ tbl.removeChild(tb); });
+  if(!filtered.length){
+    tbl.insertAdjacentHTML('beforeend', '<tbody><tr><td colspan="3"><div class="king-empty">'
+      +(festvorstand.length===0 ? 'Noch kein Festvorstand eingetragen. <strong>„Neuer Festvorstand"</strong> oder <strong>„CSV importieren"</strong> klicken.' : 'Keine Treffer f&uuml;r „'+esc(q)+'".')
+      +'</div></td></tr></tbody>');
+    return;
+  }
+  // Je Jahr ein eigener Block (<tbody>), Farbton im Wechsel
+  tbl.insertAdjacentHTML('beforeend', filtered.map(function(f, n){
+    var idx = festvorstand.indexOf(f);
+    var rows = [];
+    FV_AEMTER.forEach(function(a){
+      var nm = fvNamen(f[a.k]), vt = fvNamen(f[a.k+'_v']);
+      if(!nm.length && !vt.length) return;
+      rows.push({c:'', h:'<td class="fv-fn">'+esc(nm.length>1 ? a.mehr : a.ein)+'</td><td class="fv-nm">'+(nm.length ? fvNamenHtml(f[a.k]) : '–')+'</td>'});
+      if(vt.length) rows.push({c:'fv-vt', h:'<td class="fv-fn">Vertreter</td><td class="fv-nm">'+fvNamenHtml(f[a.k+'_v'])+'</td>'});
+    });
+    if(!rows.length) rows.push({c:'', h:'<td class="fv-fn">–</td><td class="fv-nm">noch keine &Auml;mter eingetragen</td>'});
+    var jahrZelle = '<td class="fv-jahr" rowspan="'+rows.length+'"><span class="fv-yr">'+esc(f.jahr||'')+'</span>'
+      +(f.gewaehlt ? '<span class="fv-sub">gew&auml;hlt '+esc(f.gewaehlt)+'</span>' : '')
+      +(f.notiz ? '<span class="fv-notiz">'+esc(f.notiz)+'</span>' : '')
+      +'<button class="btn-edit" aria-label="Festvorstand '+esc(f.jahr||'')+' bearbeiten" onclick="openFvEdit('+idx+')">'+ico('edit')+'</button></td>';
+    return '<tbody class="'+(n%2===0 ? 'fv-a' : 'fv-b')+'">'+rows.map(function(r, i){
+      return '<tr'+(r.c ? ' class="'+r.c+'"' : '')+'>'+(i===0 ? jahrZelle : '')+r.h+'</tr>';
+    }).join('')+'</tbody>';
+  }).join(''));
+}
+
+// Eingabefelder je Amt einmalig anlegen (links Namen, rechts Vertreter)
+function fvAemterFelder(){
+  var box = document.getElementById('fv-aemter');
+  if(box.childElementCount) return;
+  box.innerHTML = FV_AEMTER.map(function(a){
+    return '<div class="fg"><label for="fv-'+a.k+'">'+esc(a.mehr)+'</label><input type="text" id="fv-'+a.k+'" autocomplete="off"></div>'
+      +'<div class="fg"><label for="fv-'+a.k+'_v" class="fv-lbl-v">'+esc(a.mehr)+' &ndash; Vertreter</label><input type="text" id="fv-'+a.k+'_v" autocomplete="off"></div>';
+  }).join('');
+}
+
+function openFvEdit(idx){
+  fvAemterFelder();
+  fvEditIdx = idx;
+  var f = (idx>=0) ? festvorstand[idx] : {};
+  document.getElementById('fv-modal-title').innerHTML = ico('flag')+((idx>=0) ? 'Festvorstand '+esc(f.jahr||'')+' bearbeiten' : 'Neuer Festvorstand');
+  document.getElementById('fv-jahr').value = f.jahr || '';
+  document.getElementById('fv-gewaehlt').value = f.gewaehlt || '';
+  document.getElementById('fv-notiz').value = f.notiz || '';
+  FV_AEMTER.forEach(function(a){
+    document.getElementById('fv-'+a.k).value = f[a.k] || '';
+    document.getElementById('fv-'+a.k+'_v').value = f[a.k+'_v'] || '';
+  });
+  document.getElementById('fv-del-btn').style.display = (idx>=0) ? '' : 'none';
+  document.getElementById('fvModal').classList.add('open');
+  setTimeout(function(){document.getElementById('fv-jahr').focus();}, 50);
+}
+
+function closeFvModal(){
+  document.getElementById('fvModal').classList.remove('open');
+  fvEditIdx = -1;
+  syncAfterEdit();
+}
+
+function saveFvEdit(){
+  var jahr = parseInt(document.getElementById('fv-jahr').value)||0;
+  if(!jahr || jahr<1600 || jahr>2200){toast('Jahr fehlt oder ungültig',true);return;}
+  for(var i=0;i<festvorstand.length;i++){
+    if(i!==fvEditIdx && parseInt(festvorstand[i].jahr)===jahr){toast('Für '+jahr+' gibt es schon einen Festvorstand',true);return;}
+  }
+  var f = {
+    jahr: jahr,
+    gewaehlt: document.getElementById('fv-gewaehlt').value.trim(),
+    notiz: document.getElementById('fv-notiz').value.trim()
+  };
+  var belegt = false;
+  FV_AEMTER.forEach(function(a){
+    f[a.k] = fvNamen(document.getElementById('fv-'+a.k).value).join(', ');
+    f[a.k+'_v'] = fvNamen(document.getElementById('fv-'+a.k+'_v').value).join(', ');
+    if(f[a.k] || f[a.k+'_v']) belegt = true;
+  });
+  if(!belegt){toast('Bitte mindestens ein Amt eintragen',true);return;}
+  if(fvEditIdx>=0){
+    festvorstand[fvEditIdx] = f;
+    toast('✔ Festvorstand '+jahr+' gespeichert');
+  } else {
+    festvorstand.push(f);
+    toast('✔ Festvorstand '+jahr+' neu angelegt');
+  }
+  closeFvModal();
+  persistFestvorstand();
+  renderFestvorstand();
+}
+
+function deleteFv(){
+  if(fvEditIdx<0) return;
+  var f = festvorstand[fvEditIdx];
+  fcDialog({
+    titel: 'Festvorstand '+f.jahr+' löschen?',
+    text: 'Der Eintrag verschwindet auf allen Geräten. Vorher sichern geht mit „CSV exportieren“.',
+    gefahr: true, ico: 'trash',
+    knoepfe: [{text:'Abbrechen', wert:false, stil:'s'}, {text:'Löschen', wert:true, stil:'d', ico:'trash'}]
+  }).then(function(ok){ if(ok) deleteFvJetzt(f); });
+}
+
+function deleteFvJetzt(f){
+  var idx = festvorstand.indexOf(f);
+  if(idx<0) return;
+  festvorstand.splice(idx,1);
+  closeFvModal();
+  persistFestvorstand();
+  renderFestvorstand();
+  toast('Festvorstand '+f.jahr+' gelöscht');
+}
+
+function exportFvCSV(){
+  if(!festvorstand.length){toast('Kein Festvorstand zum Exportieren',true);return;}
+  var SEP=';';
+  function q(v){var s=String(v==null?'':v);if(s.indexOf(SEP)>=0||s.indexOf('"')>=0||s.indexOf('\n')>=0)return '"'+s.replace(/"/g,'""')+'"';return s;}
+  var lines = ['﻿'+fvCsvKoepfe().map(q).join(SEP)];
+  festvorstand.slice().sort(function(a,b){return (a.jahr||0)-(b.jahr||0);}).forEach(function(f){
+    var row = [f.jahr, f.gewaehlt||''];
+    FV_AEMTER.forEach(function(a){ row.push(f[a.k]||'', f[a.k+'_v']||''); });
+    row.push(f.notiz||'');
+    lines.push(row.map(q).join(SEP));
+  });
+  var blob=new Blob([lines.join('\r\n')],{type:'text/csv'});
+  karteDateiAusgeben(blob, 'Festvorstand_'+karteDateiStempel().slice(0,10)+'.csv', festvorstand.length+' Festvorstände als CSV exportiert');
+}
+
+function importFvCSVFile(ev){
+  var file = ev.target.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e){
+    var imported = [];
+    try{
+      var buf = e.target.result;
+      var text = new TextDecoder('utf-8',{fatal:false}).decode(buf);
+      if(text.indexOf('�')!==-1){
+        try{var alt=new TextDecoder('windows-1252').decode(buf);if(alt.indexOf('�')===-1) text=alt;}catch(e2){}
+      }
+      var firstLine = text.split(/\r?\n/)[0]||'';
+      var sep = firstLine.indexOf(';')!==-1 ? ';' : ',';
+      var rows = parseCSV(text, sep);
+      if(rows.length<2){toast('CSV enthält keine Datenzeilen',true);return;}
+      var heads = rows[0].map(function(h){return normH(h);});
+      function col(){
+        for(var i=0;i<arguments.length;i++){ var x=heads.indexOf(normH(arguments[i])); if(x>=0) return x; }
+        return -1;
+      }
+      var ixJahr = col('Jahr'), ixGew = col('Gewählt am','Gewählt','Wahl'), ixNotiz = col('Notiz','Bemerkung');
+      if(ixJahr<0){toast('Spalte „Jahr“ fehlt in der CSV',true);return;}
+      var ix = {};
+      FV_AEMTER.forEach(function(a){
+        ix[a.k] = col(a.mehr, a.ein);
+        ix[a.k+'_v'] = col(a.mehr+' Vertreter', a.ein+' Vertreter');
+      });
+      var gesehen = {};
+      for(var r=1;r<rows.length;r++){
+        var row = rows[r];
+        if(!row || !row.length) continue;
+        var j = parseInt(row[ixJahr])||0;
+        if(!j || gesehen[j]) continue;
+        gesehen[j] = true;
+        var f = {jahr:j, gewaehlt: ixGew>=0 ? String(row[ixGew]||'').trim() : '', notiz: ixNotiz>=0 ? String(row[ixNotiz]||'').trim() : ''};
+        FV_AEMTER.forEach(function(a){
+          f[a.k] = ix[a.k]>=0 ? fvNamen(row[ix[a.k]]).join(', ') : '';
+          f[a.k+'_v'] = ix[a.k+'_v']>=0 ? fvNamen(row[ix[a.k+'_v']]).join(', ') : '';
+        });
+        imported.push(f);
+      }
+    }catch(err){
+      toast('CSV-Fehler: '+(err.message||'unbekannt'),true);
+      return;
+    }finally{
+      ev.target.value=''; // gleiche Datei nochmal waehlbar
+    }
+    if(!imported.length){toast('Keine gültigen Einträge in der CSV',true);return;}
+    if(!festvorstand.length){ fvImportJetzt(imported,'ersetzen'); return; }
+    fcDialog({
+      titel: 'Festvorstand importieren',
+      text: 'Eingetragen sind schon '+festvorstand.length+' Festvorstände, die Datei enthält '+imported.length+'. Zusammenführen ergänzt nur fehlende Jahre. Ersetzen löscht die bisherigen Einträge.',
+      ico: 'import',
+      knoepfe: [{text:'Abbrechen', wert:null, stil:'s'}, {text:'Ersetzen', wert:'ersetzen', stil:'d'}, {text:'Zusammenführen', wert:'zusammen', stil:'p'}]
+    }).then(function(m){ if(m) fvImportJetzt(imported, m); else toast('Import abgebrochen'); });
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function fvImportJetzt(imported, modus){
+  var neu = imported.length;
+  if(modus==='ersetzen'){
+    festvorstand = imported;
+  } else {
+    var da = {};
+    festvorstand.forEach(function(f){ da[parseInt(f.jahr)] = true; });
+    neu = 0;
+    imported.forEach(function(f){ if(!da[f.jahr]){ festvorstand.push(f); neu++; } });
+  }
+  persistFestvorstand();
+  renderFestvorstand();
+  toast('✔ '+neu+' Festvorstände '+(modus==='ersetzen' ? 'importiert' : 'ergänzt'));
+}
+
 // === Mobile "Mehr"-Sheet =================================================
 function openMoreSheet(){document.getElementById('moreSheet').classList.add('open');}
 function closeMoreSheet(){document.getElementById('moreSheet').classList.remove('open');}
@@ -6707,6 +7101,7 @@ document.addEventListener('keydown', function(e){
     if(offen('karteHilfe')){ karteHilfeSchliessen(); return; }
     if(offen('moreSheet')){ closeMoreSheet(); return; }
     if(offen('kingModal')){ closeKingModal(); return; }
+    if(offen('fvModal')){ closeFvModal(); return; }
     if(offen('syncModal')){ closeSyncModal(); return; }
     if(offen('inviteModal')){ closeInviteModal(); return; }
     if(offen('editModal')){ closeModal(); return; }
@@ -6720,6 +7115,7 @@ document.addEventListener('keydown', function(e){
     }
     if(offen('editModal') && e.target.closest('#editModal')){ e.preventDefault(); saveEdit(); }
     else if(offen('kingModal') && e.target.closest('#kingModal')){ e.preventDefault(); saveKingEdit(); }
+    else if(offen('fvModal') && e.target.closest('#fvModal')){ e.preventDefault(); saveFvEdit(); }
   }
 });
 
