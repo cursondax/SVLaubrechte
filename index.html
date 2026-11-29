@@ -5992,6 +5992,8 @@ function syncApplyServerData(data, opts){
     festvorstand = data.festvorstand;
     try{localStorage.setItem('sgO_festvorstand',JSON.stringify(festvorstand));}catch(e){}
   }
+  // Ab jetzt kennt dieses Geraet den Server-Stand des Festvorstands
+  fvSyncBereitSetzen();
   // localStorage speichern, aber NICHT direkt wieder pushen
   try{
     localStorage.setItem('sgO_members',JSON.stringify(members));
@@ -6037,8 +6039,12 @@ function syncCollectPayload(){
   // nach dem Loeschen, andere Geraete behalten ihren alten Stand und laden ihn
   // beim naechsten Speichern wieder hoch.
   pl.kings = Array.isArray(kings) ? kings : [];
-  // Festvorstand ebenso immer mitschicken (auch leer)
-  pl.festvorstand = Array.isArray(festvorstand) ? festvorstand : [];
+  // Festvorstand mitschicken – als leere Liste aber erst, wenn dieses Geraet den
+  // Server-Stand schon einmal gesehen hat. Sonst wuerde ein frisch aktualisiertes
+  // Geraet die Liste auf dem Server loeschen. Fehlt das Feld, behaelt der Server
+  // seinen bisherigen Stand (api.php uebernimmt fehlende Felder).
+  if(!Array.isArray(festvorstand)) festvorstand = [];
+  if(festvorstand.length || fvSyncBereit()) pl.festvorstand = festvorstand;
   try{var g=localStorage.getItem('sgO_geocache');if(g)pl.geocache=JSON.parse(g);}catch(e){}
   try{var x=localStorage.getItem('sgO_excluded');if(x)pl.excluded=JSON.parse(x);}catch(e){}
   // Gespeicherte Gebiete immer mitschicken (auch leer), sonst kommt ein
@@ -6107,6 +6113,8 @@ function syncPush(opts){
     syncLastError = '';
     localStorage.setItem(SYNC_LASTOK, new Date().toISOString());
     if(data && data.rev!=null) syncSetRev(data.rev);
+    // Festvorstand war im Upload -> der Server hat jetzt genau diesen Stand
+    if('festvorstand' in payload) fvSyncBereitSetzen();
     // Falls Retry-Timer lief: stoppen
     if(syncRetryTimer){clearTimeout(syncRetryTimer);syncRetryTimer=null;}
     // Nur "synchron", wenn waehrend des Uploads KEINE weitere Aenderung kam
@@ -6217,6 +6225,10 @@ function syncCheckServer(headOnly){
       }
       if(data.rev === localRev){
         if(syncPendingDirty) return syncPush();   // nur wir haben Neues
+        // Gleicher Stand, aber der Festvorstand wurde hier noch nie vom Server
+        // geholt (z. B. hat die alte App-Version den neuen Stand geladen und das
+        // Feld verworfen) -> einmal nachholen
+        if(!fvSyncBereit()) return fvVomServerHolen();
         syncSetStatus('ok','✔ Synchron');
         renderSyncCard();
         return null;
@@ -6646,6 +6658,35 @@ function fvCsvKoepfe(){
 
 function fvNamen(s){
   return String(s||'').split(',').map(function(x){return x.trim();}).filter(Boolean);
+}
+
+// Hat dieses Geraet den Festvorstand schon einmal mit dem Server abgeglichen?
+// (Merker je Geraet, wird nicht synchronisiert)
+function fvSyncBereit(){
+  try{ return localStorage.getItem('sgO_fvAbgeglichen')==='1'; }catch(e){ return false; }
+}
+function fvSyncBereitSetzen(){
+  try{ localStorage.setItem('sgO_fvAbgeglichen','1'); }catch(e){}
+}
+
+// Einmaliges Nachladen nur des Festvorstands bei gleichem Versionsstand.
+// Mitglieder und alles andere bleiben unberuehrt.
+function fvVomServerHolen(){
+  return syncFetchJson('').then(function(d){
+    if(!d || d.rev !== syncGetRev() || syncPendingDirty){
+      // Inzwischen hat sich etwas getan -> normaler Abgleich beim naechsten Mal
+      return null;
+    }
+    if(Array.isArray(d.festvorstand)){
+      festvorstand = d.festvorstand;
+      try{localStorage.setItem('sgO_festvorstand', JSON.stringify(festvorstand));}catch(e){}
+      renderFestvorstand();
+      if(festvorstand.length) toast('✔ Festvorstand vom Server geladen ('+festvorstand.length+' Jahre)');
+    }
+    fvSyncBereitSetzen();
+    syncSetStatus('ok','✔ Synchron');
+    renderSyncCard();
+  });
 }
 
 function persistFestvorstand(){
