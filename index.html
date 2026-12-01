@@ -655,11 +655,14 @@ h1,h2,h3,h4{font-family:var(--f-disp);color:var(--ink);letter-spacing:-.01em}
 .tabs{display:flex;align-items:center;gap:2px;margin-bottom:1.5rem;padding:5px;border-radius:18px;width:fit-content;max-width:100%;overflow-x:auto;scrollbar-width:none;
   background:var(--g2);border:1px solid var(--edge);box-shadow:var(--sh2);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}
 .tabs::-webkit-scrollbar{display:none}
-.tab{position:relative;display:inline-flex;align-items:center;gap:.45rem;padding:.6rem .95rem;min-height:44px;border:0;background:none;border-radius:13px;font:650 .95rem var(--f-text);color:var(--ink2);cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+/* Schmal genug, dass alle 10 Reiter in die 1320-px-Seite passen (seit Reiter Vorstand) */
+.tab{position:relative;display:inline-flex;align-items:center;gap:.3rem;padding:.6rem .5rem;min-height:44px;border:0;background:none;border-radius:13px;font:650 .87rem var(--f-text);color:var(--ink2);cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.tab .ico{width:18px;height:18px}
 .tab:hover{background:var(--sel);color:var(--ink)}
 .tab.on{background:var(--fill);color:var(--fill-ink);box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 6px 14px -8px rgba(23,77,53,.7)}
 .tab.on::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:var(--rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
-.tab-sep{flex:none;width:1.5px;height:26px;margin:0 .35rem;border-radius:2px;background:var(--rim);opacity:.85}
+.tab-sep{flex:none;width:1.5px;height:26px;margin:0 .15rem;border-radius:2px;background:var(--rim);opacity:.85}
+@media (max-width:1365px){.tab{padding:.6rem .42rem;font-size:.84rem}}
 
 /* ---------- 4 Bausteine ---------- */
 /* Karten (Glas Ebene 1) */
