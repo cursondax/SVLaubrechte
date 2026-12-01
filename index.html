@@ -878,8 +878,14 @@ tbody td a:hover{text-decoration:underline}
 .fv-tbl .fv-link:hover{border-bottom-style:solid}
 .fv-hinweis{font-size:.85rem;color:var(--ink2);margin:.9rem 0 .5rem}
 .fv-fgrid .fv-lbl-v{color:var(--brass)}
+/* Vorstand: gleiche Tabelle, die Amtsnamen sind laenger */
+.vs-tbl .vs-c-fn{width:11rem}
+.vs-tbl .fv-fn{hyphens:auto;overflow-wrap:anywhere}
+.vs-tbl .fv-jahr{hyphens:auto}
 @media (max-width:700px){
   .fv-c-jahr{width:4.7rem}.fv-c-fn{width:6.4rem}
+  .vs-tbl .vs-c-fn{width:7.4rem}
+  #vs-aemter{grid-template-columns:minmax(0,1fr)}
   .fv-tbl{font-size:.88rem}
   .fv-tbl td{padding:.36rem .45rem}
   .fv-tbl thead th{padding:.6rem .45rem;font-size:.7rem}
@@ -1377,6 +1383,7 @@ body:not([data-tab="uebersicht"]) .fc-hoch{display:none}
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-2"/></symbol>
   <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.4-3.1 8-7.5 9.5-4.4-1.5-7.5-5.1-7.5-9.5V6zM8.8 12l2.2 2.2 4.2-4.4"/></symbol>
   <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
 </svg>
 <header class="hdr">
@@ -1405,6 +1412,7 @@ body:not([data-tab="uebersicht"]) .fc-hoch{display:none}
     <button class="tab" onclick="showTab('bezirke',this)"><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg>Bezirke</button>
     <button class="tab" onclick="showTab('koenige',this)"><svg class="ico" aria-hidden="true"><use href="#i-crown"/></svg>K&ouml;nige</button>
     <button class="tab" onclick="showTab('festvorstand',this)"><svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg>Festvorstand</button>
+    <button class="tab" onclick="showTab('vorstand',this)"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Vorstand</button>
     <span class="tab-sep" aria-hidden="true"></span>
     <button class="tab" onclick="showTab('karte',this)"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg>Karte und Route</button>
     <span class="tab-sep" aria-hidden="true"></span>
@@ -1652,6 +1660,41 @@ body:not([data-tab="uebersicht"]) .fc-hoch{display:none}
               </tr>
             </thead>
             <tbody id="fv-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VORSTAND -->
+  <div class="sec" id="sec-vorstand">
+    <div class="card">
+      <div class="card-hd">
+        <h2><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Vorstand</h2>
+        <span id="vs-count" style="font-size:.8rem;opacity:.8">0</span>
+      </div>
+      <div class="card-bd">
+        <div class="king-toolbar">
+          <input id="vs-search" type="search" placeholder="Suche: Jahr oder Name …" aria-label="Vorstand durchsuchen" oninput="renderVorstand()">
+          <button class="btn btn-save" onclick="openVsEdit(-1)"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Neuer Vorstand</button>
+          <button class="btn btn-import" onclick="document.getElementById('vs-file-input').click()"><svg class="ico" aria-hidden="true"><use href="#i-import"/></svg>CSV importieren</button>
+          <button class="btn btn-clear" onclick="exportVsCSV()"><svg class="ico" aria-hidden="true"><use href="#i-export"/></svg>CSV exportieren</button>
+          <input type="file" id="vs-file-input" accept=".csv,.txt" style="display:none" onchange="importVsCSVFile(event)">
+        </div>
+        <p style="font-size:.82rem;color:var(--grey700);margin-bottom:.85rem;line-height:1.5">
+          Jahr = Wahljahr. Gew&auml;hlt wird in der Mitfastenversammlung, jedes Mal die H&auml;lfte des Vorstands f&uuml;r vier Jahre. Jeder Block zeigt den ganzen Vorstand nach dieser Wahl. Gr&uuml;ne, unterstrichene Namen stehen so in der Adressliste &ndash; ein Klick &ouml;ffnet den Eintrag.
+        </p>
+        <div class="fv-wrap">
+          <table class="fv-tbl vs-tbl">
+            <colgroup><col class="fv-c-jahr"><col class="fv-c-fn vs-c-fn"><col></colgroup>
+            <thead>
+              <tr>
+                <th>Jahr</th>
+                <th>Amt</th>
+                <th>Namen</th>
+              </tr>
+            </thead>
+            <tbody id="vs-tbody"></tbody>
           </table>
         </div>
       </div>
@@ -2201,6 +2244,35 @@ body:not([data-tab="uebersicht"]) .fc-hoch{display:none}
   </div>
 </div>
 
+<!-- VORSTAND-EDIT MODAL -->
+<div class="modal-bg" id="vsModal" onclick="if(event.target===this)closeVsModal()">
+  <div class="modal" style="width:min(720px,100%)">
+    <div class="modal-hd">
+      <h3 id="vs-modal-title">Vorstand</h3>
+      <button class="modal-close" onclick="closeVsModal()" aria-label="Schließen">&#10005;</button>
+    </div>
+    <div class="modal-bd">
+      <div class="fgrid fv-fgrid">
+        <div class="fg"><label for="vs-jahr">Wahljahr *</label>
+          <input type="number" id="vs-jahr" placeholder="2028" inputmode="numeric"></div>
+        <div class="fg"><label for="vs-gewaehlt">Gew&auml;hlt am</label>
+          <input type="text" id="vs-gewaehlt" placeholder="18.03.2028"></div>
+      </div>
+      <p class="fv-hinweis">Den ganzen Vorstand nach der Wahl eintragen. Mehrere Namen mit Komma trennen.</p>
+      <div class="fgrid fv-fgrid" id="vs-aemter"></div>
+      <div class="fgrid fv-fgrid">
+        <div class="fg" style="grid-column:1 / -1"><label for="vs-notiz">Notiz</label>
+          <input type="text" id="vs-notiz" placeholder="Neu: … / ausgeschieden: …"></div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-danger" id="vs-del-btn" onclick="deleteVs()" style="display:none" aria-label="Vorstand löschen"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg><span>L&ouml;schen</span></button>
+      <button class="btn btn-clear" onclick="closeVsModal()">Abbrechen</button>
+      <button class="btn btn-save" onclick="saveVsEdit()"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Speichern</button>
+    </div>
+  </div>
+</div>
+
 <!-- MOBILE "MEHR"-SHEET -->
 <div class="modal-bg" id="moreSheet" onclick="if(event.target===this)closeMoreSheet()">
   <div class="modal" style="width:min(460px,100%)">
@@ -2213,6 +2285,7 @@ body:not([data-tab="uebersicht"]) .fc-hoch{display:none}
       <button class="more-item" onclick="closeMoreSheet();showTab('eingabe',null,'bn-more')"><svg class="ico" aria-hidden="true"><use href="#i-userplus"/></svg>Neues Mitglied<svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
       <button class="more-item" onclick="closeMoreSheet();showTab('koenige',null,'bn-more')"><svg class="ico" aria-hidden="true"><use href="#i-crown"/></svg>K&ouml;nige<svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
       <button class="more-item" onclick="closeMoreSheet();showTab('festvorstand',null,'bn-more')"><svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg>Festvorstand<svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+      <button class="more-item" onclick="closeMoreSheet();showTab('vorstand',null,'bn-more')"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Vorstand<svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
       <button class="more-item" onclick="closeMoreSheet();document.getElementById('antrag-file-input').click()"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg>Antrag importieren<svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
       <button class="more-item" onclick="closeMoreSheet();openInviteModal()"><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg>Einladen<svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
       <div class="more-group">Daten</div>
@@ -2310,6 +2383,8 @@ var kings = [];     // Schuetzenkoenige: {jahr,koenig_vor,koenig_nach,koenigin_v
 var kingEditIdx = -1;
 var festvorstand = [];  // Festvorstaende je Schuetzenfest: {jahr, gewaehlt, notiz, oberst, oberst_v, …} (Namen mit Komma getrennt)
 var fvEditIdx = -1;
+var vorstand = [];      // Vorstand je Wahljahr: {jahr, gewaehlt, notiz, vors1, vors2, kassierer, …} (Namen mit Komma getrennt)
+var vsEditIdx = -1;
 
 // Header-Normalisierung: Umlaute, Sonderzeichen, Case und Encoding-Korruption ignorieren.
 // So findet mkM "Straße" auch als "Strasse", "straße", "Stra�e" (Replacement-Char nach Excel-CSV),
@@ -2391,6 +2466,7 @@ function init(){
   nextNr = 1;
   kings = [];
   festvorstand = [];
+  vorstand = [];
   slimSnapshots();
   try{
     var raw=localStorage.getItem('sgO_members');
@@ -2403,6 +2479,10 @@ function init(){
   try{
     var rawF=localStorage.getItem('sgO_festvorstand');
     if(rawF){var fv=JSON.parse(rawF);if(Array.isArray(fv)) festvorstand=fv;}
+  }catch(e){}
+  try{
+    var rawV=localStorage.getItem('sgO_vorstand');
+    if(rawV){var vsL=JSON.parse(rawV);if(Array.isArray(vsL)) vorstand=vsL;}
   }catch(e){}
   // Fallback auf ADDR_DATA nur falls vorhanden (i.d.R. leer aus Datenschutz-Gruenden).
   if(!members.length && ADDR_DATA && ADDR_DATA.length){
@@ -2471,6 +2551,7 @@ function renderAll(){
   renderStats();renderTable();renderBezirke();renderRecent();
   if(typeof renderKings==='function') renderKings();
   if(typeof renderFestvorstand==='function') renderFestvorstand();
+  if(typeof renderVorstand==='function') renderVorstand();
   if(typeof renderStart==='function') renderStart();
   document.getElementById('hdrbadge').textContent=members.length+' Einträge';
   // Welcome-Banner ein/ausblenden je nach Daten-Stand
@@ -5944,6 +6025,7 @@ function syncApplyServerData(data, opts){
     document.getElementById('editModal').classList.remove('open'); editIdx = -1;
     document.getElementById('kingModal').classList.remove('open'); kingEditIdx = -1;
     document.getElementById('fvModal').classList.remove('open'); fvEditIdx = -1;
+    document.getElementById('vsModal').classList.remove('open'); vsEditIdx = -1;
     toast('Neuer Stand vom Server – Bearbeiten-Fenster wurde geschlossen', true);
   }
   if(!opts.keepRev){
@@ -5992,8 +6074,14 @@ function syncApplyServerData(data, opts){
     festvorstand = data.festvorstand;
     try{localStorage.setItem('sgO_festvorstand',JSON.stringify(festvorstand));}catch(e){}
   }
-  // Ab jetzt kennt dieses Geraet den Server-Stand des Festvorstands
+  // Vorstand: gleiches Muster wie beim Festvorstand
+  if(Array.isArray(data.vorstand)){
+    vorstand = data.vorstand;
+    try{localStorage.setItem('sgO_vorstand',JSON.stringify(vorstand));}catch(e){}
+  }
+  // Ab jetzt kennt dieses Geraet den Server-Stand von Festvorstand und Vorstand
   fvSyncBereitSetzen();
+  vsSyncBereitSetzen();
   // localStorage speichern, aber NICHT direkt wieder pushen
   try{
     localStorage.setItem('sgO_members',JSON.stringify(members));
@@ -6045,6 +6133,9 @@ function syncCollectPayload(){
   // seinen bisherigen Stand (api.php uebernimmt fehlende Felder).
   if(!Array.isArray(festvorstand)) festvorstand = [];
   if(festvorstand.length || fvSyncBereit()) pl.festvorstand = festvorstand;
+  // Vorstand: dieselbe Regel (Merker sgO_vsAbgeglichen)
+  if(!Array.isArray(vorstand)) vorstand = [];
+  if(vorstand.length || vsSyncBereit()) pl.vorstand = vorstand;
   try{var g=localStorage.getItem('sgO_geocache');if(g)pl.geocache=JSON.parse(g);}catch(e){}
   try{var x=localStorage.getItem('sgO_excluded');if(x)pl.excluded=JSON.parse(x);}catch(e){}
   // Gespeicherte Gebiete immer mitschicken (auch leer), sonst kommt ein
@@ -6115,6 +6206,7 @@ function syncPush(opts){
     if(data && data.rev!=null) syncSetRev(data.rev);
     // Festvorstand war im Upload -> der Server hat jetzt genau diesen Stand
     if('festvorstand' in payload) fvSyncBereitSetzen();
+    if('vorstand' in payload) vsSyncBereitSetzen();
     // Falls Retry-Timer lief: stoppen
     if(syncRetryTimer){clearTimeout(syncRetryTimer);syncRetryTimer=null;}
     // Nur "synchron", wenn waehrend des Uploads KEINE weitere Aenderung kam
@@ -6225,10 +6317,10 @@ function syncCheckServer(headOnly){
       }
       if(data.rev === localRev){
         if(syncPendingDirty) return syncPush();   // nur wir haben Neues
-        // Gleicher Stand, aber der Festvorstand wurde hier noch nie vom Server
-        // geholt (z. B. hat die alte App-Version den neuen Stand geladen und das
-        // Feld verworfen) -> einmal nachholen
-        if(!fvSyncBereit()) return fvVomServerHolen();
+        // Gleicher Stand, aber Festvorstand oder Vorstand wurden hier noch nie vom
+        // Server geholt (z. B. hat die alte App-Version den neuen Stand geladen und
+        // das Feld verworfen) -> einmal nachholen
+        if(!fvSyncBereit() || !vsSyncBereit()) return listenVomServerHolen();
         syncSetStatus('ok','✔ Synchron');
         renderSyncCard();
         return null;
@@ -6259,7 +6351,7 @@ function syncCheckServer(headOnly){
 }
 
 function syncEditOpen(){
-  return ['editModal','kingModal','fvModal'].some(function(id){
+  return ['editModal','kingModal','fvModal','vsModal'].some(function(id){
     var el = document.getElementById(id);
     return el && el.classList.contains('open');
   });
@@ -6669,21 +6761,28 @@ function fvSyncBereitSetzen(){
   try{ localStorage.setItem('sgO_fvAbgeglichen','1'); }catch(e){}
 }
 
-// Einmaliges Nachladen nur des Festvorstands bei gleichem Versionsstand.
-// Mitglieder und alles andere bleiben unberuehrt.
-function fvVomServerHolen(){
+// Einmaliges Nachladen nur von Festvorstand und Vorstand bei gleichem
+// Versionsstand. Mitglieder und alles andere bleiben unberuehrt.
+function listenVomServerHolen(){
   return syncFetchJson('').then(function(d){
     if(!d || d.rev !== syncGetRev() || syncPendingDirty){
       // Inzwischen hat sich etwas getan -> normaler Abgleich beim naechsten Mal
       return null;
     }
-    if(Array.isArray(d.festvorstand)){
+    if(!fvSyncBereit() && Array.isArray(d.festvorstand)){
       festvorstand = d.festvorstand;
       try{localStorage.setItem('sgO_festvorstand', JSON.stringify(festvorstand));}catch(e){}
       renderFestvorstand();
       if(festvorstand.length) toast('✔ Festvorstand vom Server geladen ('+festvorstand.length+' Jahre)');
     }
+    if(!vsSyncBereit() && Array.isArray(d.vorstand)){
+      vorstand = d.vorstand;
+      try{localStorage.setItem('sgO_vorstand', JSON.stringify(vorstand));}catch(e){}
+      renderVorstand();
+      if(vorstand.length) toast('✔ Vorstand vom Server geladen ('+vorstand.length+' Jahre)');
+    }
     fvSyncBereitSetzen();
+    vsSyncBereitSetzen();
     syncSetStatus('ok','✔ Synchron');
     renderSyncCard();
   });
@@ -6889,6 +6988,8 @@ function importFvCSVFile(ev){
         ix[a.k] = col(a.mehr, a.ein);
         ix[a.k+'_v'] = col(a.mehr+' Vertreter', a.ein+' Vertreter');
       });
+      // Schutz vor Verwechslung (z. B. die Vorstands-CSV erwischt)
+      if(!FV_AEMTER.some(function(a){ return ix[a.k]>=0 || ix[a.k+'_v']>=0; })){toast('Keine Festvorstandsämter in der CSV gefunden',true);return;}
       var gesehen = {};
       for(var r=1;r<rows.length;r++){
         var row = rows[r];
@@ -6934,6 +7035,252 @@ function fvImportJetzt(imported, modus){
   persistFestvorstand();
   renderFestvorstand();
   toast('✔ '+neu+' Festvorstände '+(modus==='ersetzen' ? 'importiert' : 'ergänzt'));
+}
+
+// === Vorstand =============================================================
+// Ein Eintrag je Wahljahr mit dem ganzen Vorstand nach dieser Wahl. Je Amt ein
+// Feld mit Namen (Komma getrennt). Anzeige wie beim Festvorstand, ohne Vertreter.
+var VS_AEMTER = [
+  {k:'vors1',        ein:'1. Vorsitzender',   mehr:'1. Vorsitzender'},
+  {k:'vors2',        ein:'2. Vorsitzender',   mehr:'2. Vorsitzender'},
+  {k:'kassierer',    ein:'Kassierer',         mehr:'Kassierer'},
+  {k:'schrift',      ein:'Schriftführer',     mehr:'Schriftführer'},
+  {k:'beis_lau',     ein:'Beisitzer Lau',     mehr:'Beisitzer Lau'},
+  {k:'beis_brechte', ein:'Beisitzer Brechte', mehr:'Beisitzer Brechte'},
+  {k:'beis_stadt',   ein:'Beisitzer Stadt',   mehr:'Beisitzer Stadt'},
+  {k:'beisitzer',    ein:'Beisitzer',         mehr:'Beisitzer'},
+  {k:'jugend',       ein:'Jugendvertreter',   mehr:'Jugendvertreter'},
+  {k:'ehren',        ein:'Ehrenvorsitzender', mehr:'Ehrenvorsitzende'},
+  {k:'weitere',      ein:'Weitere',           mehr:'Weitere'}
+];
+
+function vsCsvKoepfe(){
+  var h = ['Jahr','Gewählt am'];
+  VS_AEMTER.forEach(function(a){ h.push(a.mehr); });
+  h.push('Notiz');
+  return h;
+}
+
+// Merker je Geraet wie beim Festvorstand (wird nicht synchronisiert)
+function vsSyncBereit(){
+  try{ return localStorage.getItem('sgO_vsAbgeglichen')==='1'; }catch(e){ return false; }
+}
+function vsSyncBereitSetzen(){
+  try{ localStorage.setItem('sgO_vsAbgeglichen','1'); }catch(e){}
+}
+
+function persistVorstand(){
+  try{localStorage.setItem('sgO_vorstand', JSON.stringify(vorstand));}catch(e){}
+  if(typeof syncTriggerPush==='function') syncTriggerPush();
+}
+
+function renderVorstand(){
+  var tbl = document.querySelector('#sec-vorstand .vs-tbl');
+  var cnt = document.getElementById('vs-count');
+  if(!tbl) return;
+  var q = (document.getElementById('vs-search').value||'').toLowerCase().trim();
+  // Neuestes Jahr oben
+  var sorted = vorstand.slice().sort(function(a,b){return (b.jahr||0)-(a.jahr||0);});
+  var filtered = !q ? sorted : sorted.filter(function(v){
+    var hay = [v.jahr, v.gewaehlt, v.notiz];
+    VS_AEMTER.forEach(function(a){ hay.push(v[a.k]); });
+    return hay.join(' ').toLowerCase().indexOf(q)!==-1;
+  });
+  cnt.textContent = vorstand.length + (vorstand.length===1 ? ' Jahr' : ' Jahre');
+  Array.prototype.slice.call(tbl.tBodies).forEach(function(tb){ tbl.removeChild(tb); });
+  if(!filtered.length){
+    tbl.insertAdjacentHTML('beforeend', '<tbody><tr><td colspan="3"><div class="king-empty">'
+      +(vorstand.length===0 ? 'Noch kein Vorstand eingetragen. <strong>„Neuer Vorstand"</strong> oder <strong>„CSV importieren"</strong> klicken.' : 'Keine Treffer f&uuml;r „'+esc(q)+'".')
+      +'</div></td></tr></tbody>');
+    return;
+  }
+  // Je Jahr ein eigener Block (<tbody>), Farbton im Wechsel
+  tbl.insertAdjacentHTML('beforeend', filtered.map(function(v, n){
+    var idx = vorstand.indexOf(v);
+    var rows = [];
+    VS_AEMTER.forEach(function(a){
+      var nm = fvNamen(v[a.k]);
+      if(!nm.length) return;
+      rows.push('<td class="fv-fn">'+esc(nm.length>1 ? a.mehr : a.ein)+'</td><td class="fv-nm">'+fvNamenHtml(v[a.k])+'</td>');
+    });
+    if(!rows.length) rows.push('<td class="fv-fn">–</td><td class="fv-nm">noch keine &Auml;mter eingetragen</td>');
+    var jahrZelle = '<td class="fv-jahr" rowspan="'+rows.length+'"><span class="fv-yr">'+esc(v.jahr||'')+'</span>'
+      +(v.gewaehlt ? '<span class="fv-sub">gew&auml;hlt '+esc(v.gewaehlt)+'</span>' : '')
+      +(v.notiz ? '<span class="fv-notiz">'+esc(v.notiz)+'</span>' : '')
+      +'<button class="btn-edit" aria-label="Vorstand '+esc(v.jahr||'')+' bearbeiten" onclick="openVsEdit('+idx+')">'+ico('edit')+'</button></td>';
+    return '<tbody class="'+(n%2===0 ? 'fv-a' : 'fv-b')+'">'+rows.map(function(r, i){
+      return '<tr>'+(i===0 ? jahrZelle : '')+r+'</tr>';
+    }).join('')+'</tbody>';
+  }).join(''));
+}
+
+// Eingabefelder je Amt einmalig anlegen
+function vsAemterFelder(){
+  var box = document.getElementById('vs-aemter');
+  if(box.childElementCount) return;
+  box.innerHTML = VS_AEMTER.map(function(a){
+    return '<div class="fg"><label for="vs-'+a.k+'">'+esc(a.mehr)+'</label><input type="text" id="vs-'+a.k+'" autocomplete="off"></div>';
+  }).join('');
+}
+
+function openVsEdit(idx){
+  vsAemterFelder();
+  vsEditIdx = idx;
+  var v = (idx>=0) ? vorstand[idx] : {};
+  document.getElementById('vs-modal-title').innerHTML = ico('shield')+((idx>=0) ? 'Vorstand '+esc(v.jahr||'')+' bearbeiten' : 'Neuer Vorstand');
+  document.getElementById('vs-jahr').value = v.jahr || '';
+  document.getElementById('vs-gewaehlt').value = v.gewaehlt || '';
+  document.getElementById('vs-notiz').value = v.notiz || '';
+  VS_AEMTER.forEach(function(a){
+    document.getElementById('vs-'+a.k).value = v[a.k] || '';
+  });
+  document.getElementById('vs-del-btn').style.display = (idx>=0) ? '' : 'none';
+  document.getElementById('vsModal').classList.add('open');
+  setTimeout(function(){document.getElementById('vs-jahr').focus();}, 50);
+}
+
+function closeVsModal(){
+  document.getElementById('vsModal').classList.remove('open');
+  vsEditIdx = -1;
+  syncAfterEdit();
+}
+
+function saveVsEdit(){
+  var jahr = parseInt(document.getElementById('vs-jahr').value)||0;
+  if(!jahr || jahr<1600 || jahr>2200){toast('Jahr fehlt oder ungültig',true);return;}
+  for(var i=0;i<vorstand.length;i++){
+    if(i!==vsEditIdx && parseInt(vorstand[i].jahr)===jahr){toast('Für '+jahr+' gibt es schon einen Vorstand',true);return;}
+  }
+  var v = {
+    jahr: jahr,
+    gewaehlt: document.getElementById('vs-gewaehlt').value.trim(),
+    notiz: document.getElementById('vs-notiz').value.trim()
+  };
+  var belegt = false;
+  VS_AEMTER.forEach(function(a){
+    v[a.k] = fvNamen(document.getElementById('vs-'+a.k).value).join(', ');
+    if(v[a.k]) belegt = true;
+  });
+  if(!belegt){toast('Bitte mindestens ein Amt eintragen',true);return;}
+  if(vsEditIdx>=0){
+    vorstand[vsEditIdx] = v;
+    toast('✔ Vorstand '+jahr+' gespeichert');
+  } else {
+    vorstand.push(v);
+    toast('✔ Vorstand '+jahr+' neu angelegt');
+  }
+  closeVsModal();
+  persistVorstand();
+  renderVorstand();
+}
+
+function deleteVs(){
+  if(vsEditIdx<0) return;
+  var v = vorstand[vsEditIdx];
+  fcDialog({
+    titel: 'Vorstand '+v.jahr+' löschen?',
+    text: 'Der Eintrag verschwindet auf allen Geräten. Vorher sichern geht mit „CSV exportieren“.',
+    gefahr: true, ico: 'trash',
+    knoepfe: [{text:'Abbrechen', wert:false, stil:'s'}, {text:'Löschen', wert:true, stil:'d', ico:'trash'}]
+  }).then(function(ok){ if(ok) deleteVsJetzt(v); });
+}
+
+function deleteVsJetzt(v){
+  var idx = vorstand.indexOf(v);
+  if(idx<0) return;
+  vorstand.splice(idx,1);
+  closeVsModal();
+  persistVorstand();
+  renderVorstand();
+  toast('Vorstand '+v.jahr+' gelöscht');
+}
+
+function exportVsCSV(){
+  if(!vorstand.length){toast('Kein Vorstand zum Exportieren',true);return;}
+  var SEP=';';
+  function q(x){var s=String(x==null?'':x);if(s.indexOf(SEP)>=0||s.indexOf('"')>=0||s.indexOf('\n')>=0)return '"'+s.replace(/"/g,'""')+'"';return s;}
+  var lines = ['﻿'+vsCsvKoepfe().map(q).join(SEP)];
+  vorstand.slice().sort(function(a,b){return (a.jahr||0)-(b.jahr||0);}).forEach(function(v){
+    var row = [v.jahr, v.gewaehlt||''];
+    VS_AEMTER.forEach(function(a){ row.push(v[a.k]||''); });
+    row.push(v.notiz||'');
+    lines.push(row.map(q).join(SEP));
+  });
+  var blob=new Blob([lines.join('\r\n')],{type:'text/csv'});
+  karteDateiAusgeben(blob, 'Vorstand_'+karteDateiStempel().slice(0,10)+'.csv', vorstand.length+' Vorstandsjahre als CSV exportiert');
+}
+
+function importVsCSVFile(ev){
+  var file = ev.target.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e){
+    var imported = [];
+    try{
+      var buf = e.target.result;
+      var text = new TextDecoder('utf-8',{fatal:false}).decode(buf);
+      if(text.indexOf('�')!==-1){
+        try{var alt=new TextDecoder('windows-1252').decode(buf);if(alt.indexOf('�')===-1) text=alt;}catch(e2){}
+      }
+      var firstLine = text.split(/\r?\n/)[0]||'';
+      var sep = firstLine.indexOf(';')!==-1 ? ';' : ',';
+      var rows = parseCSV(text, sep);
+      if(rows.length<2){toast('CSV enthält keine Datenzeilen',true);return;}
+      var heads = rows[0].map(function(h){return normH(h);});
+      function col(){
+        for(var i=0;i<arguments.length;i++){ var x=heads.indexOf(normH(arguments[i])); if(x>=0) return x; }
+        return -1;
+      }
+      var ixJahr = col('Jahr','Wahljahr'), ixGew = col('Gewählt am','Gewählt','Wahl'), ixNotiz = col('Notiz','Bemerkung');
+      if(ixJahr<0){toast('Spalte „Jahr“ fehlt in der CSV',true);return;}
+      var ix = {};
+      VS_AEMTER.forEach(function(a){ ix[a.k] = col(a.mehr, a.ein); });
+      var treffer = VS_AEMTER.filter(function(a){ return ix[a.k]>=0; }).length;
+      if(!treffer){toast('Keine Vorstandsämter in der CSV gefunden',true);return;}
+      var gesehen = {};
+      for(var r=1;r<rows.length;r++){
+        var row = rows[r];
+        if(!row || !row.length) continue;
+        var j = parseInt(row[ixJahr])||0;
+        if(!j || gesehen[j]) continue;
+        gesehen[j] = true;
+        var v = {jahr:j, gewaehlt: ixGew>=0 ? String(row[ixGew]||'').trim() : '', notiz: ixNotiz>=0 ? String(row[ixNotiz]||'').trim() : ''};
+        VS_AEMTER.forEach(function(a){
+          v[a.k] = ix[a.k]>=0 ? fvNamen(row[ix[a.k]]).join(', ') : '';
+        });
+        imported.push(v);
+      }
+    }catch(err){
+      toast('CSV-Fehler: '+(err.message||'unbekannt'),true);
+      return;
+    }finally{
+      ev.target.value=''; // gleiche Datei nochmal waehlbar
+    }
+    if(!imported.length){toast('Keine gültigen Einträge in der CSV',true);return;}
+    if(!vorstand.length){ vsImportJetzt(imported,'ersetzen'); return; }
+    fcDialog({
+      titel: 'Vorstand importieren',
+      text: 'Eingetragen sind schon '+vorstand.length+' Vorstandsjahre, die Datei enthält '+imported.length+'. Zusammenführen ergänzt nur fehlende Jahre. Ersetzen löscht die bisherigen Einträge.',
+      ico: 'import',
+      knoepfe: [{text:'Abbrechen', wert:null, stil:'s'}, {text:'Ersetzen', wert:'ersetzen', stil:'d'}, {text:'Zusammenführen', wert:'zusammen', stil:'p'}]
+    }).then(function(m){ if(m) vsImportJetzt(imported, m); else toast('Import abgebrochen'); });
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function vsImportJetzt(imported, modus){
+  var neu = imported.length;
+  if(modus==='ersetzen'){
+    vorstand = imported;
+  } else {
+    var da = {};
+    vorstand.forEach(function(v){ da[parseInt(v.jahr)] = true; });
+    neu = 0;
+    imported.forEach(function(v){ if(!da[v.jahr]){ vorstand.push(v); neu++; } });
+  }
+  persistVorstand();
+  renderVorstand();
+  toast('✔ '+neu+' Vorstandsjahre '+(modus==='ersetzen' ? 'importiert' : 'ergänzt'));
 }
 
 // === Mobile "Mehr"-Sheet =================================================
@@ -7143,6 +7490,7 @@ document.addEventListener('keydown', function(e){
     if(offen('moreSheet')){ closeMoreSheet(); return; }
     if(offen('kingModal')){ closeKingModal(); return; }
     if(offen('fvModal')){ closeFvModal(); return; }
+    if(offen('vsModal')){ closeVsModal(); return; }
     if(offen('syncModal')){ closeSyncModal(); return; }
     if(offen('inviteModal')){ closeInviteModal(); return; }
     if(offen('editModal')){ closeModal(); return; }
@@ -7157,6 +7505,7 @@ document.addEventListener('keydown', function(e){
     if(offen('editModal') && e.target.closest('#editModal')){ e.preventDefault(); saveEdit(); }
     else if(offen('kingModal') && e.target.closest('#kingModal')){ e.preventDefault(); saveKingEdit(); }
     else if(offen('fvModal') && e.target.closest('#fvModal')){ e.preventDefault(); saveFvEdit(); }
+    else if(offen('vsModal') && e.target.closest('#vsModal')){ e.preventDefault(); saveVsEdit(); }
   }
 });
 
