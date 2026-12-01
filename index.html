@@ -885,6 +885,7 @@ tbody td a:hover{text-decoration:underline}
 .vs-tbl .vs-c-fn{width:11rem}
 .vs-tbl .fv-fn{hyphens:auto;overflow-wrap:anywhere}
 .vs-tbl .fv-jahr{hyphens:auto}
+#vs-aemter .fg-breit{grid-column:1 / -1}
 @media (max-width:700px){
   .fv-c-jahr{width:4.7rem}.fv-c-fn{width:6.4rem}
   .vs-tbl .vs-c-fn{width:7.4rem}
@@ -2386,7 +2387,7 @@ var kings = [];     // Schuetzenkoenige: {jahr,koenig_vor,koenig_nach,koenigin_v
 var kingEditIdx = -1;
 var festvorstand = [];  // Festvorstaende je Schuetzenfest: {jahr, gewaehlt, notiz, oberst, oberst_v, …} (Namen mit Komma getrennt)
 var fvEditIdx = -1;
-var vorstand = [];      // Vorstand je Wahljahr: {jahr, gewaehlt, notiz, vors1, vors2, kassierer, …} (Namen mit Komma getrennt)
+var vorstand = [];      // Vorstand je Wahljahr: {jahr, gewaehlt, notiz, vors1, vors2, kassierer, …, unterkassierer} (Namen mit Komma getrennt)
 var vsEditIdx = -1;
 
 // Header-Normalisierung: Umlaute, Sonderzeichen, Case und Encoding-Korruption ignorieren.
@@ -7054,7 +7055,9 @@ var VS_AEMTER = [
   {k:'beisitzer',    ein:'Beisitzer',         mehr:'Beisitzer'},
   {k:'jugend',       ein:'Jugendvertreter',   mehr:'Jugendvertreter'},
   {k:'ehren',        ein:'Ehrenvorsitzender', mehr:'Ehrenvorsitzende'},
-  {k:'weitere',      ein:'Weitere',           mehr:'Weitere'}
+  {k:'weitere',      ein:'Weitere',           mehr:'Weitere', breit:true},
+  // Gehoeren laut Satzung nicht zum Vorstand, werden aber mit ihm gewaehlt
+  {k:'unterkassierer', ein:'Unterkassierer',  mehr:'Unterkassierer', breit:true}
 ];
 
 function vsCsvKoepfe(){
@@ -7122,7 +7125,7 @@ function vsAemterFelder(){
   var box = document.getElementById('vs-aemter');
   if(box.childElementCount) return;
   box.innerHTML = VS_AEMTER.map(function(a){
-    return '<div class="fg"><label for="vs-'+a.k+'">'+esc(a.mehr)+'</label><input type="text" id="vs-'+a.k+'" autocomplete="off"></div>';
+    return '<div class="fg'+(a.breit ? ' fg-breit' : '')+'"><label for="vs-'+a.k+'">'+esc(a.mehr)+'</label><input type="text" id="vs-'+a.k+'" autocomplete="off"></div>';
   }).join('');
 }
 
