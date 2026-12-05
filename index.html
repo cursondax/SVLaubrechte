@@ -630,8 +630,9 @@ h1,h2,h3,h4{font-family:var(--f-disp);color:var(--ink);letter-spacing:-.01em}
 .hdr::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;background:var(--rim);opacity:.95}
 .hdr-brand{display:flex;align-items:center;gap:.75rem;min-width:0}
 .hdr-medal{flex:none;width:44px;height:44px;border-radius:50%;padding:2px;background:var(--rim);box-shadow:0 2px 8px rgba(0,0,0,.18)}
-.hdr-medal span{position:relative;display:block;width:100%;height:100%;border-radius:50%;background:#FAFCFA;overflow:hidden}
-.hdr-medal img{position:absolute;left:-22%;top:6%;width:144%;max-width:none;height:auto;mix-blend-mode:multiply}
+/* Seit 05.12.2026 der 3D-Adler als Plakette (logo-plakette.png, wie in der Presse-Leiste). logo-orig.png bleibt für Druck. */
+.hdr-medal span{position:relative;display:block;width:100%;height:100%;border-radius:50%;background:#0a2417;overflow:hidden}
+.hdr-medal img{display:block;width:100%;height:100%}
 .hdr h1{font-size:1.12rem;font-weight:720;color:var(--ink);white-space:nowrap;line-height:1.2}
 .hdr .hdr-long{font-weight:500;color:var(--ink2)}
 .hdr .sub{color:var(--ink2);font-size:.82rem;margin-top:1px}
@@ -1392,7 +1393,7 @@ body:not([data-tab="uebersicht"]) .fc-hoch{display:none}
 </svg>
 <header class="hdr">
   <div class="hdr-brand">
-    <span class="hdr-medal"><span><img src="./logo-orig.png" alt="Vereinslogo Schützenverein Lau-Brechte" width="44" height="44" decoding="async"></span></span>
+    <span class="hdr-medal"><span><img src="./logo-plakette.png" alt="Vereinslogo Schützenverein Lau-Brechte" width="44" height="44" decoding="async"></span></span>
     <div><h1>SV Lau-Brechte<span class="hdr-long"> &ndash; Mitgliederverwaltung</span></h1>
     <div class="sub">Adressliste &amp; Bezirkslisten</div></div>
   </div>
