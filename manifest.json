@@ -11,19 +11,19 @@
   "lang": "de",
   "icons": [
     {
-      "src": "app-m-192.png",
+      "src": "symbol-m-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "app-m-512.png",
+      "src": "symbol-m-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "app-m-maskable-512.png",
+      "src": "symbol-m-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

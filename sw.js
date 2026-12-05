@@ -1,6 +1,6 @@
 // SV Lau-Brechte Service Worker
 // Versions-String bei jedem Release erhöhen, damit Clients neu laden
-const CACHE_VERSION = 'svlb-v69';
+const CACHE_VERSION = 'svlb-v70';
 // Kartenkacheln in eigenem Cache: überlebt App-Updates (Karte bleibt offline
 // nutzbar), ist aber auf TILE_MAX Kacheln begrenzt (~14 KB je Kachel).
 // v2: Kacheln jetzt ohne a./b./c.-Subdomain -> alte Eintraege waren nutzlos
@@ -18,11 +18,11 @@ const PRECACHE = [
   './icon-512.png',
   './icon-maskable-512.png',
   './favicon-32.png',
-  './app-m-32.png',
-  './app-m-180.png',
-  './app-m-192.png',
-  './app-m-512.png',
-  './app-m-maskable-512.png',
+  './symbol-m-32.png',
+  './symbol-m-180.png',
+  './symbol-m-192.png',
+  './symbol-m-512.png',
+  './symbol-m-maskable-512.png',
   './logo-orig.png',
   './logo-plakette.png',
   './vendor/leaflet/leaflet.js',
