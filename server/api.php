@@ -5,6 +5,7 @@
  * Endpoints:
  *   GET  /api.php          -> aktuelle Daten laden
  *   GET  /api.php?action=head -> nur Version (rev, server_ts, count), ohne Daten
+ *   GET  /api.php?action=vorstand -> nur Vorstand + Festvorstand (für den Schriftführer)
  *   POST /api.php          -> Daten speichern (+ Snapshot)
  *   OPTIONS /api.php       -> CORS-Preflight
  *
@@ -25,6 +26,10 @@ $allowed_origins = [
     'https://sv-laubrechte.vercel.app',
     'http://localhost:8765',
     'http://127.0.0.1:8765',
+    // Schriftführer (Protokoll-App) – liest nur ?action=vorstand
+    'https://svlaubrechte-protokoll.vercel.app',
+    'http://localhost:8774',
+    'http://127.0.0.1:8774',
 ];
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 if (in_array($origin, $allowed_origins, true)) {
@@ -242,6 +247,19 @@ if ($method === 'GET') {
             fail(500, 'Lesen fehlgeschlagen.');
         }
         echo $raw;
+        exit;
+    }
+    // --- Nur Vorstand und Festvorstand (für den Schriftführer) -------------
+    // Liefert bewusst KEINE Mitgliederliste, nur die beiden Ämter-Tabellen.
+    if ($action === 'vorstand') {
+        $d = is_file($current) ? json_decode((string) @file_get_contents($current), true) : null;
+        if (!is_array($d)) $d = [];
+        echo json_encode([
+            'rev'          => isset($d['rev']) ? (int) $d['rev'] : 0,
+            'server_ts'    => $d['server_ts'] ?? null,
+            'vorstand'     => isset($d['vorstand']) && is_array($d['vorstand']) ? $d['vorstand'] : [],
+            'festvorstand' => isset($d['festvorstand']) && is_array($d['festvorstand']) ? $d['festvorstand'] : [],
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         exit;
     }
     // --- Standard: current.json ---------------------------------------------
