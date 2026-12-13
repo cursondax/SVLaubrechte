@@ -1,6 +1,6 @@
 // SV Lau-Brechte Service Worker
 // Versions-String bei jedem Release erhöhen, damit Clients neu laden
-const CACHE_VERSION = 'svlb-v71';
+const CACHE_VERSION = 'svlb-v72';
 // Kartenkacheln in eigenem Cache: überlebt App-Updates (Karte bleibt offline
 // nutzbar), ist aber auf TILE_MAX Kacheln begrenzt (~14 KB je Kachel).
 // v2: Kacheln jetzt ohne a./b./c.-Subdomain -> alte Eintraege waren nutzlos
@@ -84,6 +84,8 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin && url.pathname.endsWith('.php')) {
     return; // an Browser-Default fetch durchreichen, kein Cache-Touch
   }
+  // Eigene Schnittstellen (seit 12/2026 /api/sync) ebenfalls nie cachen.
+  if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
   // Fahrrad-Routing ebenfalls nie cachen: enthält Koordinaten der Mitglieder
   // und ist nach jeder Tour-Änderung anders.
   if (url.hostname === 'routing.openstreetmap.de') return;

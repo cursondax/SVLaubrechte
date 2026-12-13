@@ -1712,12 +1712,12 @@ body:not([data-tab="uebersicht"]) .fc-hoch{display:none}
       <div class="card-hd"><h2><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg>Import und Speichern</h2></div>
       <div class="card-bd">
 
-        <!-- Cloud-Sync (raw-bert.de) -->
+        <!-- Cloud-Sync (seit 12/2026 Vercel + Supabase Frankfurt, vorher raw-bert.de) -->
         <div class="sync-card" id="sync-card">
           <div class="sync-ico"><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg></div>
           <div class="sync-info">
             <h3 id="sync-card-title">Cloud-Sync &ndash; nicht eingerichtet</h3>
-            <p id="sync-card-text">Daten werden derzeit nur lokal im Browser gespeichert. Mit Cloud-Sync werden alle &Auml;nderungen automatisch auf deinen Server gesichert &ndash; Backup &uuml;ber alle Ger&auml;te.</p>
+            <p id="sync-card-text">Daten werden derzeit nur lokal im Browser gespeichert. Mit Cloud-Sync werden alle &Auml;nderungen automatisch auf dem Vereinsserver gesichert &ndash; Backup &uuml;ber alle Ger&auml;te.</p>
             <div class="sync-state-line" id="sync-state-line" style="display:none"></div>
             <div class="sync-actions">
               <button class="btn btn-save" id="sync-btn-setup" onclick="syncOpenSetup()"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg>Einrichten</button>
@@ -1751,7 +1751,7 @@ body:not([data-tab="uebersicht"]) .fc-hoch{display:none}
             <!-- Server-Snapshots -->
             <div class="opt-section">
               <h4><svg class="ico" aria-hidden="true"><use href="#i-history"/></svg>Server-Snapshots wiederherstellen</h4>
-              <p class="opt-desc">Die letzten 10 Versionen vor jeder &Auml;nderung plus je ein Tagesstand der letzten 30 Tage, automatisch auf raw-bert.de gesichert. Funktioniert &uuml;ber alle Ger&auml;te &ndash; auf dem Handy einen Stand wiederherstellen, der vom PC angelegt wurde.</p>
+              <p class="opt-desc">Die letzten 10 Versionen vor jeder &Auml;nderung plus je ein Tagesstand der letzten 30 Tage, automatisch auf dem Vereinsserver gesichert. Funktioniert &uuml;ber alle Ger&auml;te &ndash; auf dem Handy einen Stand wiederherstellen, der vom PC angelegt wurde.</p>
               <div id="server-snap-list"></div>
               <div style="margin-top:.6rem">
                 <button class="btn btn-clear" style="padding:.35rem .8rem;font-size:.78rem" onclick="syncRenderSnapshotList()"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg>Liste aktualisieren</button>
@@ -2168,16 +2168,16 @@ body:not([data-tab="uebersicht"]) .fc-hoch{display:none}
     </div>
     <div class="modal-bd">
       <p style="margin:0 0 1rem;font-size:.88rem;color:var(--grey700);line-height:1.55">
-        Die App speichert deine Mitgliederdaten automatisch auf deinem Webserver. So sind die Daten von jedem Ger&auml;t aus erreichbar und gehen nicht verloren, wenn der Browser-Cache geleert wird.
+        Die App speichert deine Mitgliederdaten automatisch auf dem Vereinsserver (Rechenzentrum Frankfurt). So sind die Daten von jedem Ger&auml;t aus erreichbar und gehen nicht verloren, wenn der Browser-Cache geleert wird.
       </p>
       <div class="fgrid" style="grid-template-columns:1fr">
         <div class="fg"><label for="sync-url-input">Server-Adresse</label>
-          <input type="text" id="sync-url-input" placeholder="https://raw-bert.de/svlb/api.php" value="https://raw-bert.de/svlb/api.php" autocomplete="off"></div>
-        <div class="fg"><label for="sync-token-input">Zugangs-Token (64 Zeichen)</label>
-          <input type="text" id="sync-token-input" placeholder="Token aus der Anleitung einf&uuml;gen" autocomplete="off" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem"></div>
+          <input type="text" id="sync-url-input" placeholder="https://sv-laubrechte.vercel.app/api/sync" value="https://sv-laubrechte.vercel.app/api/sync" autocomplete="off"></div>
+        <div class="fg"><label for="sync-token-input">Zugangs-Token</label>
+          <input type="text" id="sync-token-input" placeholder="Token aus dem Passwortmanager einf&uuml;gen" autocomplete="off" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem"></div>
       </div>
       <div style="margin-top:1rem;font-size:.82rem;color:var(--grey700);line-height:1.5;background:var(--grey50);padding:.7rem .9rem;border-radius:6px;border-left:3px solid var(--navym)">
-        <strong>Hinweis:</strong> Token einmal aus der Anleitung kopieren und hier einf&uuml;gen. Wird nur auf deinem Ger&auml;t gespeichert.
+        <strong>Hinweis:</strong> Token einmal aus dem Passwortmanager kopieren und hier einf&uuml;gen. Wird nur auf deinem Ger&auml;t gespeichert.
       </div>
       <div id="sync-setup-status" style="display:none;margin-top:1rem;padding:.7rem .9rem;border-radius:6px;font-size:.85rem"></div>
     </div>
@@ -5832,6 +5832,16 @@ var syncLastCheck  = 0;
 var SYNC_KEEPALIVE_MAX = 60000; // Bytes; Browser-Grenze fuer keepalive-Uploads ist 64 KB
 var syncCheckDeferred = false;  // neuer Server-Stand wartet, bis das Bearbeiten-Fenster zu ist
 
+// Server seit 12/2026 in derselben App (Vercel-Funktion, Daten in Supabase
+// Frankfurt). Vorher raw-bert.de/svlb/api.php auf dem IONOS-Webspace.
+var SYNC_URL_STANDARD = (/\.vercel\.app$/.test(location.hostname) ? location.origin : 'https://sv-laubrechte.vercel.app') + '/api/sync';
+// Geraete, die noch auf raw-bert.de zeigen, auf die neue Adresse umstellen.
+// Der alte Token gilt dort nicht: die App meldet "Token ungueltig", bis der
+// neue eingetragen ist. Bis dahin bleiben alle Aenderungen lokal gespeichert.
+try{
+  var altUrl = localStorage.getItem(SYNC_URL_KEY)||'';
+  if(/raw-bert\.de\/svlb\//i.test(altUrl)) localStorage.setItem(SYNC_URL_KEY, SYNC_URL_STANDARD);
+}catch(e){}
 function syncGetUrl(){return localStorage.getItem(SYNC_URL_KEY)||'';}
 function syncGetToken(){return localStorage.getItem(SYNC_TOKEN_KEY)||'';}
 function syncIsConfigured(){return syncGetUrl()&&syncGetToken();}
@@ -5910,7 +5920,7 @@ function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,function(c){retur
 function syncOpenSetup(){
   var m = document.getElementById('syncModal');
   if(!m)return;
-  document.getElementById('sync-url-input').value = syncGetUrl() || 'https://raw-bert.de/svlb/api.php';
+  document.getElementById('sync-url-input').value = syncGetUrl() || SYNC_URL_STANDARD;
   document.getElementById('sync-token-input').value = syncGetToken();
   document.getElementById('sync-setup-status').style.display = 'none';
   m.classList.add('open');
@@ -6014,7 +6024,7 @@ function syncSaveSetup(){
       syncSetStatus('ok','Synchron');
     })
     .catch(function(err){
-      syncShowSetupStatus('❌ '+(err.message||'Verbindung fehlgeschlagen.')+'<br><span style="font-size:.78rem">Prüfe Server-Adresse, Token und ob die api.php hochgeladen wurde.</span>','err');
+      syncShowSetupStatus('❌ '+(err.message||'Verbindung fehlgeschlagen.')+'<br><span style="font-size:.78rem">Prüfe Server-Adresse und Token.</span>','err');
     });
 }
 
@@ -6232,6 +6242,13 @@ function syncPush(opts){
     }
     syncLastError = err.message || 'Sync fehlgeschlagen';
     syncSetDirty(true);
+    if(err && err.message==='Token ungültig'){
+      // Falscher oder alter Token (z. B. nach dem Server-Umzug): Wiederholen
+      // hilft nicht. Daten bleiben lokal, bis der richtige Token eingetragen ist.
+      syncSetStatus('err','❌ Token ungültig – bitte neu eintragen');
+      renderSyncCard();
+      return;
+    }
     syncSetStatus('warn','⚠ Offline – Retry in '+Math.round(SYNC_RETRY_MS/1000)+'s');
     renderSyncCard();
     // Retry planen
