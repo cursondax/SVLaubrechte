@@ -1,0 +1,9 @@
+{
+  "name": "svlaubrechte-mitgliederverwaltung",
+  "private": true,
+  "type": "module",
+  "description": "Mitgliederverwaltung SV Lau-Brechte: Abgleich und Sicherung über Supabase (Frankfurt)",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0"
+  }
+}

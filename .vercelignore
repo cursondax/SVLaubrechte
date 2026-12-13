@@ -1,0 +1,5 @@
+# Nicht mit der App ausliefern: Server-Vorlagen, Anleitungen, Werkzeuge
+server/
+werkzeuge/
+*.md
+generate-icons.py

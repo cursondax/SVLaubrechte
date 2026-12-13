@@ -1,229 +1,134 @@
-# Cloud-Sync einrichten – Schritt-für-Schritt
+# Vereinsserver einrichten (Supabase + Vercel)
 
-Diese Anleitung beschreibt, wie du die Daten der SV-Lau-Brechte-App
-automatisch auf deinem Ionos-Webspace (raw-bert.de) sichern lässt.
+Seit Dezember 2026 liegen die Daten der Mitgliederverwaltung und des
+Schriftführers nicht mehr auf dem IONOS-Webspace (raw-bert.de), sondern:
 
-**Komplett über den Browser**, ohne FileZilla – über den Ionos-Webspace-Explorer.
+- **Datenbank:** eigenes Supabase-Projekt des Vereins, Rechenzentrum Frankfurt
+- **Schnittstelle:** Vercel-Funktionen in diesem Projekt (`api/sync.js`,
+  `api/protokolle.js`), Region Frankfurt
+- **Sicherung:** wöchentlich auf den OneDrive des Vereinskontos (folgt)
 
-**Geschätzter Aufwand:** ca. 10 Minuten.
+Verhalten wie vorher auf raw-bert.de: Konfliktschutz zwischen Geräten, die
+letzten 10 Stände vor jeder Änderung und 30 Tagesstände (Protokolle: 20 und 60).
 
----
-
-## Was machen wir?
-
-1. 4 Dateien über das Ionos-Webinterface in einen neuen Ordner `svlb/` hochladen.
-2. Im Browser einmal die URL aufrufen – Test, ob alles läuft.
-3. In der App das Token eintragen.
-4. Fertig – ab dann wird automatisch gesichert.
+> **Kein Schlüssel gehört in dieses Repo.** Es ist öffentlich. Schlüssel nur in
+> Vercel und im Passwortmanager.
 
 ---
 
-## Schritt 1: Dateien lokal bereit legen
+## Stufe 1: Server einrichten (die Apps merken davon noch nichts)
 
-Du brauchst diese **4 Dateien** vom Ordner `D:\Dev\SVLaubrechte\Mitgliederverwaltung\server\`:
+### 1. Supabase-Projekt anlegen
 
-| Datei | Inhalt |
-|---|---|
-| `api.php` | Die Sync-Schnittstelle |
-| `config.php` | Enthält dein Token – **niemals teilen!** |
-| `.htaccess` | Sicherheitseinstellung |
-| `ANLEITUNG.md` | Diese Anleitung (optional, schadet nicht) |
+1. https://supabase.com/dashboard → **New project**
+2. Name: `svlb-verein`, Region: **Central EU (Frankfurt)**
+3. Datenbank-Passwort mit „Generate a password“ erzeugen und **in den
+   Passwortmanager** legen (wird für die Apps nicht gebraucht, aber für Notfälle)
+4. Warten, bis das Projekt bereit ist (1–2 Minuten)
 
-Öffne den Ordner schon mal im Windows-Explorer:
-**D:\Dev\SVLaubrechte\Mitgliederverwaltung\server\**
+### 2. Datenbank einrichten
 
-> ⚠ Wichtig: die Datei `.htaccess` beginnt mit einem **Punkt**. Windows zeigt sie
-> manchmal nicht an oder versteckt die Endung. Falls du sie nicht siehst:
-> Im Explorer oben **Ansicht → Anzeigen → Ausgeblendete Elemente** aktivieren.
+1. Links **SQL Editor** → **New query**
+2. Den kompletten Inhalt von `server/supabase.sql` einfügen → **Run**
+3. Erwartet: „Success. No rows returned“
 
----
+Die Datei darf später erneut laufen (z. B. nach einer Aktualisierung), sie
+löscht keine Daten.
 
-## Schritt 2: Ionos Webspace-Explorer öffnen
+### 3. Zugangsdaten für Vercel holen
 
-1. https://www.ionos.de/login öffnen und einloggen.
-2. Im Menü **„Hosting"** klicken.
-3. Das Hosting-Paket auswählen, das zu **raw-bert.de** gehört.
-4. Im linken Menü nach einem dieser Punkte suchen (heißt je nach Tarif unterschiedlich):
-   - **„Webspace Explorer"**
-   - **„Datei-Manager"**
-   - **„Hosting Files"**
-   - Manchmal unter **„Erweiterte Funktionen"** oder **„Tools"** versteckt.
+1. **Project Settings → API Keys** (bzw. „Data API“)
+2. Notieren:
+   - **Project URL** (`https://xxxx.supabase.co`)
+   - einen **Secret key** (`sb_secret_…`). Am besten einen eigenen anlegen,
+     Name `vercel-mitgliederverwaltung`.
+3. Den **Publishable key** brauchen wir nicht. Er hätte auch keinen Zugriff.
 
-Wenn du es geöffnet hast, siehst du eine Datei-Übersicht ähnlich wie ein
-Windows-Explorer-Fenster.
+### 4. Zugangsschlüssel für die Apps erzeugen
 
----
-
-## Schritt 3: Ordner `svlb` anlegen
-
-1. Im Webspace-Explorer in den Ordner deiner Domain wechseln. Heißt meist:
-   - **`raw-bert.de`** oder
-   - **`htdocs`** oder
-   - **`/clickandbuilds/...`** – je nach Setup.
-   Wenn unklar: such den Ordner, in dem die bestehende andere App liegt – das
-   ist der richtige.
-2. **„Neuer Ordner"** klicken (oder Rechtsklick → „Neuer Ordner"). Name: **`svlb`**.
-3. Doppelklick auf den neuen Ordner – er ist leer.
-
----
-
-## Schritt 4: Die 4 Dateien hochladen
-
-1. Im Webspace-Explorer **„Hochladen"** klicken (oder Drag-&-Drop benutzen).
-2. Alle 4 Dateien aus `D:\Dev\SVLaubrechte\Mitgliederverwaltung\server\` auswählen:
-   - `api.php`
-   - `config.php`
-   - `.htaccess`
-   - `ANLEITUNG.md`
-3. Hochladen – kann 5–10 Sekunden dauern.
-
-### Falls `.htaccess` nicht hochgeladen werden kann
-
-Manche Browser/Datei-Manager filtern Dateien mit Punkt am Anfang. Falls die
-Datei nach dem Upload fehlt:
-
-**Plan B:**
-1. Lade die anderen 3 Dateien hoch (`api.php`, `config.php`, `ANLEITUNG.md`).
-2. Im Webspace-Explorer **„Neue Datei"** klicken → Name: **`.htaccess`** (mit Punkt).
-3. Dann **„Bearbeiten"** auf die neue Datei → den Inhalt aus
-   `D:\Dev\SVLaubrechte\Mitgliederverwaltung\server\.htaccess` rein-kopieren → speichern.
-
-Notfall-Variante, falls das Ionos-Interface keine Dateinamen mit Punkt am
-Anfang akzeptiert:
-- Datei umbenennen zu `htaccess.txt` (lokal),
-- hochladen,
-- im Webspace-Explorer per **„Umbenennen"** den Namen auf `.htaccess` ändern.
-
----
-
-## Schritt 5: Im Browser prüfen
-
-1. Im Browser folgende Adresse öffnen:
-
-   **https://raw-bert.de/svlb/api.php**
-
-2. Du solltest sehen:
-   ```
-   {"error":"Ungueltiges oder fehlendes Token."}
-   ```
-   ✔ **Das ist genau richtig.** Die Datei läuft und blockiert Fremde ohne Token.
-
-### Wenn was anderes kommt
-
-| Was du siehst | Was es bedeutet |
-|---|---|
-| `Internal Server Error` (500) | `config.php` nicht hochgeladen oder PHP-Version zu alt. Im Ionos-Login → Hosting → PHP-Einstellungen → mindestens 7.4 auswählen. |
-| `Not Found` (404) | Falscher Pfad. Schau im Webspace-Explorer, in welchem Ordner du gelandet bist. Sollte `raw-bert.de` → `svlb/` sein. |
-| Quellcode der `api.php` als Text | PHP läuft auf dem Webspace nicht. Im Ionos-Hosting PHP für die Domain aktivieren. |
-| Kein HTTPS möglich | Im Ionos-Login → Hosting → **SSL-Zertifikate** → für raw-bert.de Let's Encrypt aktivieren (gratis, einmal klicken, 2 Minuten warten). |
-
----
-
-## Schritt 6: In der App das Token eintragen
-
-1. Die App öffnen: https://sv-laubrechte.vercel.app/
-2. Oben rechts im Header siehst du jetzt einen neuen Knopf **„Sync aus"**.
-   → **Anklicken**.
-3. Ein Dialog öffnet sich. Die Server-Adresse ist schon vorausgefüllt:
-   `https://raw-bert.de/svlb/api.php`
-4. Ins **Token-Feld** dieses Token einfügen:
-
-   ```
-   875bfb69dc28e31b3f5d448dcb7a7a8594e9fd4d14914d2997af5171fbae51e5
-   ```
-
-5. **„Verbinden & testen"** klicken.
-
-Mögliche Antworten:
-- **„✔ Verbunden! Lade Mitgliederdaten auf den Server…"** → alles gut, deine
-  223 Einträge werden initial gespeichert. Nach 1–2 Sekunden steht ein
-  ✔ Synchron im Header.
-- **„❌ ..."** → Fehler. Häufigste Ursachen:
-  - Token falsch kopiert (alle 64 Zeichen?). Tipp: vom Anfang bis zum Ende
-    nochmal markieren und einfügen.
-  - HTTPS nicht aktiviert (siehe Tabelle oben).
-  - `config.php` enthält ein anderes Token als hier in der Anleitung steht.
-    Schau zur Sicherheit nochmal in `D:\Dev\SVLaubrechte\Mitgliederverwaltung\server\config.php`
-    rein – dort steht das echte Token zwischen Anführungszeichen.
-
----
-
-## Was passiert ab jetzt?
-
-- Jede Änderung (neues Mitglied, Foto, Adresse, Geocoding, Tour-Ausschluss)
-  wird **automatisch** auf den Server gespeichert – innerhalb von ca. 2 Sek.
-- Der Knopf oben rechts zeigt den Status:
-
-  | Anzeige | Bedeutung |
-  |---|---|
-  | ✔ Synchron (grün) | alles gesichert |
-  | ⏳ Sichere… (blau) | läuft gerade |
-  | ⚠ Offline (orange) | Server nicht erreichbar; Daten bleiben lokal, werden bei der nächsten Verbindung automatisch nachgesichert |
-  | ❌ Sync-Fehler (rot) | z. B. Token plötzlich ungültig – im Setup nochmal prüfen |
-
-- Auf einem **zweiten Gerät** (Handy, anderer Browser): App öffnen, „Sync aus"
-  klicken, dasselbe Token eintragen → Daten werden vom Server geladen.
-
----
-
-## Backup-Sicherheit (4-stufig)
-
-1. **Lokal im Browser** (wie bisher)
-2. **Server `current.json`** (live)
-3. **Server-Snapshots**: die letzten 10 Versionen, automatisch.
-   Liegen unter `svlb/data/snapshots/` – über Ionos-Webspace-Explorer
-   einsehbar.
-4. **Ionos-Backup**: tägliche Server-Backups in der Ionos-Cloud (je nach
-   Tarif 6–30 Tage rückwirkend wiederherstellbar).
-
-Damit sind Datenverluste praktisch ausgeschlossen.
-
----
-
-## Wo liegen die Daten auf dem Server?
-
-Nach dem ersten erfolgreichen Sync siehst du im Ionos-Webspace-Explorer
-unter `svlb/`:
+Im Ordner dieses Repos auf dem PC:
 
 ```
-svlb/
-├── api.php             (die Schnittstelle)
-├── config.php          (dein Token – BLEIBT GEHEIM)
-├── .htaccess           (Sicherheit)
-└── data/
-    ├── current.json    (aktuelle Mitgliederliste, als JSON)
-    └── snapshots/
-        ├── snap-20260619-143000.json
-        ├── snap-20260619-150100.json
-        └── ... (max. 10)
+node werkzeuge/uebernahme.mjs --schluessel
 ```
 
-Wenn du die Daten manuell anschauen willst: rechtsklick auf `current.json`
-im Webspace-Explorer → herunterladen → mit Notepad oder Editor öffnen.
+Die 64 Zeichen in den Passwortmanager legen (Eintrag „SV Lau-Brechte Sync-Token“).
+Den Befehl ein zweites Mal ausführen und den Wert als `CRON_SECRET` verwenden.
+
+### 5. In Vercel eintragen
+
+Projekt **sv-laubrechte** → Settings → Environment Variables, Umgebung
+**Production**, jeweils als „Sensitive“:
+
+| Name | Wert |
+|---|---|
+| `SVLB_SUPABASE_URL` | Project URL aus Schritt 3 |
+| `SVLB_SUPABASE_SECRET` | Secret key aus Schritt 3 |
+| `SYNC_TOKEN` | Zugangsschlüssel aus Schritt 4 |
+| `CRON_SECRET` | zweiter Wert aus Schritt 4 |
+
+Danach neu bereitstellen (Deployments → beim neuesten „Redeploy“).
+
+### 6. Prüfen
+
+Im Browser `https://sv-laubrechte.vercel.app/api/sync` öffnen.
+Erwartet: `{"error":"Authorization-Header fehlt."}`. Das ist richtig, ohne
+Schlüssel kommt niemand an die Daten.
 
 ---
 
-## Häufige Fragen
+## Stufe 2: Umzug (etwa 15 Minuten, währenddessen nichts in den Apps ändern)
 
-**Was kostet das?**
-Nichts. Ionos-Hosting hast du eh.
+1. Auf allen Geräten die Mitgliederverwaltung und den Schriftführer schließen.
+2. Die neue App-Fassung wird bereitgestellt (Claude führt `main` zusammen).
+3. **Daten von raw-bert.de holen:** IONOS-Webspace-Explorer → `svlb/data` →
+   den ganzen Ordner herunterladen (mit `snapshots`, `daily`, `protokolle`).
+   Zusätzlich eine Kopie davon an einem sicheren Ort aufbewahren.
+4. **Übernehmen:**
+   ```
+   node werkzeuge/uebernahme.mjs "C:\Pfad\zum\Ordner\data"
+   ```
+   Den Zugangsschlüssel einfügen. Am Ende muss stehen:
+   „✔ Mitglieder: Server … Einträge, Version … · PC … Einträge, Version …“ und
+   „Alles übernommen.“
+5. **Geräte umstellen:** Mitgliederverwaltung öffnen. Oben steht
+   „Token ungültig“. Auf das Symbol klicken, die Server-Adresse ist schon
+   richtig, den neuen Schlüssel einfügen → „Verbinden und testen“.
+   Erwartet: „Daten sind bereits auf dem gleichen Stand“.
+6. **Schriftführer:** Einstellungen → Token einfügen → Speichern und verbinden.
+7. Auf jedem weiteren Gerät (Handy, iPad) Schritt 5 und 6 wiederholen.
 
-**Was, wenn ich raw-bert.de mal kündige?**
-Vorher in der App auf **„Als CSV exportieren"** klicken und Daten lokal sichern.
-Dann Token + URL in der App auf den neuen Server umstellen.
+Kommt beim Verbinden die Frage „Server hat bereits … Einträge“, hat ein Gerät
+nach dem Herunterladen noch auf raw-bert.de gespeichert. Dann **Abbrechen**
+wählen (lädt den Stand dieses Geräts hoch, der Server-Stand bleibt als
+Sicherung erhalten), oder Schritt 3 und 4 mit `--ersetzen` wiederholen.
 
-**Kann jemand anders meine Mitgliederdaten klauen?**
-Nicht ohne das Token. Das steht nur in der `config.php` (auf dem Server) und
-in deinem lokalen Browser-Speicher. Außerdem verschlüsselt HTTPS die Übertragung.
+## Stufe 3: raw-bert.de abschalten
 
-**Was, wenn ich das Token verliere?**
-Per Webspace-Explorer die `config.php` öffnen (Bearbeiten-Funktion) und das
-Token kopieren – das ist die Zeichenkette zwischen den Anführungszeichen.
+Erst wenn alle Geräte verbunden sind und die erste OneDrive-Sicherung da ist:
+im IONOS-Webspace-Explorer den Ordner `svlb` löschen. Damit ist auch der alte
+Schlüssel wertlos, der früher in dieser Anleitung stand.
 
-**Browser-Cache leeren – sind die Daten dann weg?**
-Nein. Beim nächsten Start lädt die App die Daten vom Server. Genau das ist
-der Punkt von Cloud-Sync.
+---
 
-**Funktioniert das auch offline?**
-Ja. Die App speichert weiterhin lokal. Wenn keine Verbindung da ist, zeigt
-das Symbol „⚠ Offline". Sobald wieder online: automatisch synchronisiert.
+## Notfall: einen alten Stand zurückholen
+
+- In der App: Einstellungen → „Server-Snapshots wiederherstellen“
+  (Stände vor jeder Änderung und Tagesstände).
+- Im Supabase-Dashboard: Table Editor → Schema `svlb` → Tabelle `sicherung`.
+- Wöchentliche Sicherung auf dem Vereins-OneDrive (Dateien lassen sich mit
+  jedem Editor öffnen).
+
+## Technik in Kürze
+
+- `server/supabase.sql`: Tabellen im Schema `svlb` (nicht über die
+  Supabase-Schnittstelle freigegeben), Funktionen `svlb_*` nur für den
+  Secret key aufrufbar. Konfliktschutz und Sicherungsstände laufen in einer
+  Transaktion mit Sperre.
+- `api/_svlb.js`: Schlüsselprüfung (zeitkonstant, 1 s Pause bei falschem
+  Schlüssel), CORS nur für die beiden Vereins-Apps.
+- `api/wach.js`: täglicher Aufruf durch Vercel (`vercel.json`), damit Supabase
+  das kostenlose Projekt nicht wegen Inaktivität pausiert.
+- `werkzeuge/uebernahme.mjs`: einmalige Übernahme von raw-bert.de.
+- `api.php` und `.htaccess` in diesem Ordner sind die alte Fassung für
+  raw-bert.de und entfallen nach Stufe 3.
