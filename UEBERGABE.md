@@ -64,7 +64,8 @@ Die Daten der Mitgliederverwaltung dürfen auf keinen Fall verloren gehen.
      Reitern bei Fehler, Rückgang, nicht verbunden oder älter als 9 Tage.
      Quelle `GET /api/sync?action=sicherung` (nur Zeiten und Zahlen, fragt
      nicht bei Microsoft an). Knopf „Testmail senden“ auf `/api/onedrive`
-     prüft, ob die Warnmails über Resend ankommen.
+     prüft, ob die Warnmails über Resend ankommen. **Bestätigt 14.12.2026
+     (Bert): Testmail an info@ angekommen.**
 6. [ ] **Bert:** Im IONOS-Webspace den Ordner `svlb` löschen (damit wird der
        alte Schlüssel aus dem Git-Verlauf wertlos). MedienKiosk (`galerie/`)
        wird nicht mehr genutzt und kann mit weg.
