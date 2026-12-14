@@ -53,6 +53,9 @@ Die Daten der Mitgliederverwaltung dürfen auf keinen Fall verloren gehen.
 3. [ ] **Bert:** Empfänger der Warnmails klären. Standard ist
        info@schuetzenverein-lau-brechte.de, das Postfach liegt bei IONOS.
        Bleibt es nach der Kündigung nicht, `SICHERUNG_WARNUNG_AN` setzen.
+       **Stand 14.12.2026:** Bert geht davon aus, dass das Postfach bleibt.
+       Vor der Kündigung bei IONOS bestätigen lassen; sonst Variable setzen,
+       neu bereitstellen und die Testmail wiederholen.
 4. [ ] **Bert:** Handy und iPad umstellen (Mitgliederverwaltung und
        Schriftführer, Schritt 5 bis 7 in `server/ANLEITUNG.md`, Stufe 2).
 5. [ ] **Bert:** Erste Sicherung im Vereins-OneDrive prüfen
@@ -71,6 +74,8 @@ Die Daten der Mitgliederverwaltung dürfen auf keinen Fall verloren gehen.
        wird nicht mehr genutzt und kann mit weg.
 7. [ ] **Bert:** Vor der Kündigung prüfen, was sonst am Paket hängt
        (Website des Vereins, Mailpostfächer). Dann kündigen.
+       **Stand 14.12.2026:** Kündigung zurückgestellt, Bert klärt vorher
+       noch weitere Dinge.
 8. [ ] Ungenutzte Vercel-Projekte (u. a. MedienKiosk) aufräumen.
 
 ## Wichtig zur Sicherung
