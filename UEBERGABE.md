@@ -7,6 +7,8 @@ denn `main` geht sofort live (https://sv-laubrechte.vercel.app).
 Keine Mitgliederdaten und keine Schlüssel ins Repo oder in den Chat: Das Repo
 ist **öffentlich**.
 
+Erinnerung auf GitHub: https://github.com/cursondax/SVLaubrechte/issues/7
+
 ## Ziel
 
 Bert kündigt das IONOS-Hosting-Paket (20 €/Monat). Domains bleiben bei IONOS.
