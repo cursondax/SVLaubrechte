@@ -30,7 +30,7 @@ Die Daten der Mitgliederverwaltung dürfen auf keinen Fall verloren gehen.
        (14.12.2026, auf Berts Wort). Danach Vercel-Deployment prüfen
        (`gh api repos/cursondax/SVLaubrechte/commits/<sha>/status`) und
        `/api/onedrive` aufrufen (muss die Seite „Sicherung auf OneDrive“ zeigen).
-2. [ ] **Bert:** OneDrive-Sicherung einrichten nach
+2. [x] **Bert:** OneDrive-Sicherung einrichten nach
        **`server/ONEDRIVE-SICHERUNG.md`** (App-Registrierung im Plan-B-Entra,
        Resend-Schlüssel, Vercel-Variablen, SQL erneut ausführen, verbinden).
        **Stand 14.12.2026:** Schritt 1 (Entra) erledigt: App „SV Lau-Brechte
@@ -45,8 +45,9 @@ Die Daten der Mitgliederverwaltung dürfen auf keinen Fall verloren gehen.
        Dabei behoben und live: CSP `form-action` für login.live.com (9958b17),
        Tippfehler in der Umleitungs-URI in Entra (Bert), Hochladen über die
        ID des App-Ordners statt über den Pfad (a43373e).
-       **Noch zu bestätigen:** „Jetzt sichern“ lädt auch die Protokolle hoch
-       (über 4 MB, Upload in Stücken). Alten Entra-Schlüssel löschen (optional).
+       **Bestätigt 14.12.2026 (Bert):** „Jetzt sichern“ legt die JSON-Dateien
+       im Vereins-OneDrive ab, auch die Protokolle (über 4 MB, Upload in
+       Stücken). Optional noch: alten Entra-Schlüssel löschen.
 3. [ ] **Bert:** Empfänger der Warnmails klären. Standard ist
        info@schuetzenverein-lau-brechte.de, das Postfach liegt bei IONOS.
        Bleibt es nach der Kündigung nicht, `SICHERUNG_WARNUNG_AN` setzen.
