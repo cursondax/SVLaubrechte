@@ -42,7 +42,7 @@ function seite(res, status, inhalt) {
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
-  res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' https://login.microsoftonline.com; frame-ancestors 'none'; base-uri 'none'");
+  res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' https://login.microsoftonline.com https://login.live.com https://*.live.com https://*.microsoft.com https://*.microsoftonline.com; frame-ancestors 'none'; base-uri 'none'");
   res.status(status).send(`<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><title>Sicherung auf OneDrive · SV Lau-Brechte</title>
