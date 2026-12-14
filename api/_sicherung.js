@@ -159,14 +159,25 @@ async function graph(token, methode, pfad, body, kopf) {
 
 const ordner = '/me/drive/special/approot';
 
-async function hochladen(token, name, inhalt) {
+// Beim privaten OneDrive antwortet createUploadSession über den Pfad des
+// App-Ordners (special/approot:/…) mit 404 „Item not found“. Deshalb wird der
+// Ordner einmal über seine ID angesprochen (/me/drive/items/{id}:/…).
+async function ordnerId(token) {
+  const j = await graph(token, 'GET', ordner + '?$select=id');
+  if (!j || !j.id) throw msFehler('OneDrive: App-Ordner nicht gefunden.', 'onedrive');
+  return j.id;
+}
+
+async function hochladen(token, name, inhalt, idCache) {
   const daten = Buffer.from(inhalt, 'utf8');
-  const pfad = ordner + ':/' + encodeURIComponent(name) + ':';
+  if (!idCache.id) idCache.id = await ordnerId(token);
+  const pfad = '/me/drive/items/' + encodeURIComponent(idCache.id) + ':/' + encodeURIComponent(name) + ':';
   if (daten.length <= EINFACH_GRENZE) {
     return graph(token, 'PUT', pfad + '/content', daten, { 'Content-Type': 'application/json' });
   }
   const s = await graph(token, 'POST', pfad + '/createUploadSession',
     JSON.stringify({ item: { '@microsoft.graph.conflictBehavior': 'replace' } }), { 'Content-Type': 'application/json' });
+  if (!s || !s.uploadUrl) throw msFehler('OneDrive: Hochladen ließ sich nicht starten.', 'onedrive');
   const STUECK = 320 * 1024 * 10;   // Vielfaches von 320 KiB
   let ergebnis = null;
   for (let von = 0; von < daten.length; von += STUECK) {
@@ -278,9 +289,9 @@ export async function sichern(anlass) {
     const tag = heute(jetzt);
     const zusatz = pruefen ? ' pruefen' : '';
 
-    const hoch = [];
-    if (mit) { await hochladen(token, `Mitglieder ${tag}${zusatz}.json`, JSON.stringify(mit)); hoch.push(`Mitglieder ${tag}${zusatz}.json`); }
-    if (prot) { await hochladen(token, `Protokolle ${tag}${zusatz}.json`, JSON.stringify(prot)); hoch.push(`Protokolle ${tag}${zusatz}.json`); }
+    const hoch = [], idCache = {};
+    if (mit) { await hochladen(token, `Mitglieder ${tag}${zusatz}.json`, JSON.stringify(mit), idCache); hoch.push(`Mitglieder ${tag}${zusatz}.json`); }
+    if (prot) { await hochladen(token, `Protokolle ${tag}${zusatz}.json`, JSON.stringify(prot), idCache); hoch.push(`Protokolle ${tag}${zusatz}.json`); }
 
     let geloescht = [];
     if (!pruefen) {
