@@ -9,6 +9,23 @@
 <meta name="apple-mobile-web-app-title" content="SV Lau-Brechte">
 <meta name="theme-color" content="#174D35" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1611" media="(prefers-color-scheme: dark)">
+<script>
+// Darstellung (Automatisch / Hell / Dunkel), nur auf diesem Gerät (sgO_farbmodus).
+// Läuft vor dem ersten Zeichnen, damit nichts kurz in der falschen Farbe aufblitzt.
+window.farbmodusSetzen=function(f){
+  var r=document.documentElement;
+  if(f==='hell'||f==='dunkel') r.setAttribute('data-farbmodus',f); else { r.removeAttribute('data-farbmodus'); f='auto'; }
+  // Fensterleiste der installierten App: beide theme-color-Angaben auf die gewählte Farbe
+  var m=document.querySelectorAll('meta[name="theme-color"]'), farbe={}, i;
+  for(i=0;i<m.length;i++){
+    if(!m[i].hasAttribute('data-farbe')) m[i].setAttribute('data-farbe',m[i].getAttribute('content'));
+    farbe[(m[i].getAttribute('media')||'').indexOf('dark')>=0?'dunkel':'hell']=m[i].getAttribute('data-farbe');
+  }
+  for(i=0;i<m.length;i++) m[i].setAttribute('content', f==='auto'?m[i].getAttribute('data-farbe'):farbe[f]);
+  return f;
+};
+try{ farbmodusSetzen(localStorage.getItem('sgO_farbmodus')); }catch(e){}
+</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="./symbol-m-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./symbol-m-192.png">
@@ -577,7 +594,10 @@ tbody td{padding:.5rem .85rem;border-bottom:1px solid var(--grey100);vertical-al
   --safe-bottom:env(safe-area-inset-bottom,0px);
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root{
+/* Dunkel: automatisch nach Systemeinstellung, außer "Hell" ist gewählt; "Dunkel" erzwingt es.
+   :where() hält die Gewichtung wie bei :root, damit spätere :root-Regeln weiter greifen.
+   Der Block steht zweimal (Automatisch und Dunkel), Änderungen in beiden machen. */
+@media (prefers-color-scheme: dark){:root:where(:not([data-farbmodus="hell"])){
   --bg:#0E1611; --surface:#16221B; --surface2:#1D2B23;
   --ink:#E4EBE6; --ink2:#A3B2A9; --ink3:#8C9B93;
   --line:rgba(199,206,208,.12); --line2:rgba(199,206,208,.22);
@@ -598,6 +618,27 @@ tbody td{padding:.5rem .85rem;border-bottom:1px solid var(--grey100);vertical-al
   --bgi-select:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238C9B93' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   color-scheme:dark;
 }}
+:root:where([data-farbmodus="dunkel"]){
+  --bg:#0E1611; --surface:#16221B; --surface2:#1D2B23;
+  --ink:#E4EBE6; --ink2:#A3B2A9; --ink3:#8C9B93;
+  --line:rgba(199,206,208,.12); --line2:rgba(199,206,208,.22);
+  --g1:rgba(30,45,37,.66); --g2:rgba(30,45,37,.80); --g3:rgba(24,36,29,.96); --edge:rgba(199,206,208,.15);
+  --sh1:0 1px 0 rgba(255,255,255,.05) inset,0 8px 20px -12px rgba(0,0,0,.7);
+  --sh2:0 1px 0 rgba(255,255,255,.07) inset,0 14px 32px -16px rgba(0,0,0,.8);
+  --sh3:0 24px 60px -20px rgba(0,0,0,.85);
+  --fill:#267653; --fill-ink:#FFFFFF; --accent:#7FCFA4; --title:#9ED9B8; --sel:rgba(127,207,164,.13);
+  --ok:#7FCFA4; --okbg:rgba(127,207,164,.14); --warn:#E6B26A; --warnbg:rgba(230,178,106,.14);
+  --err:#F29A9A; --errbg:rgba(242,154,154,.12); --info:#8DB3E0; --infobg:rgba(141,179,224,.13);
+  --brass:#D9AE62; --rose:#E59AB9;
+  --b1:#6DBE93; --b2:#E0A070; --b3:#8DB3E0; --b4:#C99BD0;
+  --rim:linear-gradient(115deg,#a3acaf 0%,#5d676a 17%,#384043 31%,#d3d9db 47%,#59626a 61%,#e3e8ea 77%,#6b7477 100%);
+  --scrim:rgba(0,0,0,.58);
+  --orb1:rgba(38,118,83,.26); --orb2:rgba(120,135,140,.10); --orb3:rgba(23,77,53,.30);
+  --band:#0E1611;
+  --bgi-search:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238C9B93' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4.5 4.5'/%3E%3C/svg%3E");
+  --bgi-select:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238C9B93' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  color-scheme:dark;
+}
 
 /* ---------- 2 Grundlagen ---------- */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -645,6 +686,10 @@ h1,h2,h3,h4{font-family:var(--f-disp);color:var(--ink);letter-spacing:-.01em}
 /* Sync-Statusmarke */
 .sync-badge{display:inline-flex;align-items:center;gap:.45rem;min-height:36px;padding:.3rem .75rem;border-radius:999px;background:var(--g1);border:1px solid var(--line2);color:var(--ink2);font-size:.85rem;font-weight:650;cursor:pointer;white-space:nowrap;transition:background .2s}
 .sync-badge:hover{background:var(--surface)}
+/* Darstellung (Automatisch / Hell / Dunkel) */
+.hdr-farb-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--line2);background:var(--g1);color:var(--accent);cursor:pointer;transition:transform .35s var(--spring),background .2s}
+.hdr-farb-btn:hover{background:var(--surface)}
+.hdr-farb-btn:active{transform:scale(.92)}
 .sync-badge .dot{width:8px;height:8px;border-radius:50%;background:var(--ink3);flex:none}
 .sync-badge.ok{color:var(--ok)} .sync-badge.ok .dot{background:var(--ok);box-shadow:0 0 0 3px var(--okbg)}
 .sync-badge.busy{color:var(--info)} .sync-badge.busy .dot{background:var(--info);animation:syncpulse 1s infinite}
@@ -1054,7 +1099,8 @@ body.k-zeichnen .k-gebiet-teil{opacity:.5;pointer-events:none}
 .leaflet-bar a,.leaflet-bar a:hover{background:var(--g3);color:var(--ink);border-bottom-color:var(--line);width:36px;height:36px;line-height:36px}
 .leaflet-control-attribution{background:var(--g2)!important;color:var(--ink2)!important;border-radius:8px 0 0 0}
 .leaflet-control-attribution a{color:var(--accent)!important}
-@media (prefers-color-scheme: dark){.leaflet-tile-pane{filter:brightness(.72) contrast(1.12) saturate(.7)}}
+@media (prefers-color-scheme: dark){:where(:root:not([data-farbmodus="hell"])) .leaflet-tile-pane{filter:brightness(.72) contrast(1.12) saturate(.7)}}
+:where(:root[data-farbmodus="dunkel"]) .leaflet-tile-pane{filter:brightness(.72) contrast(1.12) saturate(.7)}
 /* Tour-Liste */
 .tour-list{margin-top:1rem;border-radius:20px;overflow:hidden;background:var(--g1);border:1px solid var(--edge);box-shadow:var(--sh1)}
 .tour-list .card-hd{border-radius:0}
@@ -1183,6 +1229,7 @@ body.k-zeichnen .k-gebiet-teil{opacity:.5;pointer-events:none}
   .hdr h1{font-size:1rem}
   .hdr .sub,.hdr-long,.hdr-badge,.hdr-invite-btn{display:none}
   .sync-badge{min-height:38px;min-width:48px;padding:.3rem .6rem;justify-content:center}
+  .hdr-farb-btn{width:38px;height:38px}
   .sync-badge .lbl{display:none}
   .sync-badge::before{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:var(--m-cloud) center/20px no-repeat;mask:var(--m-cloud) center/20px no-repeat}
   .tabs{display:none}
@@ -1346,7 +1393,7 @@ body:not([data-tab="uebersicht"]) .fc-hoch{display:none}
 }
 /* Neue Bedienelemente nie mitdrucken (Druckteil oben bleibt unveraendert) */
 @media print{
-  .fab,#sec-start,#fcDialog,svg.ico,.e-actions,.kf-sheet-hd,.tab-sep,.k-gebiet-bar,#gebieteSheet,.fc-hoch,.fc-navband,.k-auswahl,.k-box,#karteHilfe{display:none!important}
+  .fab,#sec-start,#fcDialog,svg.ico,.hdr-farb-btn,.e-actions,.kf-sheet-hd,.tab-sep,.k-gebiet-bar,#gebieteSheet,.fc-hoch,.fc-navband,.k-auswahl,.k-box,#karteHilfe{display:none!important}
 }
 </style>
 </head>
@@ -1392,6 +1439,9 @@ body:not([data-tab="uebersicht"]) .fc-hoch{display:none}
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
+  <symbol id="i-sonne" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="i-mond" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol>
+  <symbol id="i-farbauto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
   <symbol id="i-phonedev" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></symbol>
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5M4 4v4.5h4.5M12 8v4l3 2"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-2"/></symbol>
@@ -1410,6 +1460,7 @@ body:not([data-tab="uebersicht"]) .fc-hoch{display:none}
     <div class="sync-badge" id="sync-badge" onclick="syncOpenSetup()" title="Cloud-Sync einrichten" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();syncOpenSetup();}">
       <span class="dot"></span><span class="lbl" id="sync-badge-label">Sync aus</span>
     </div>
+    <button type="button" class="hdr-farb-btn" id="farb-btn" onclick="farbmodusWaehlen()" title="Darstellung: Automatisch" aria-label="Darstellung wählen (jetzt Automatisch)"><svg class="ico" aria-hidden="true"><use href="#i-farbauto"/></svg></button>
     <button class="hdr-invite-btn" onclick="document.getElementById('antrag-file-input').click()" title="Antrag aus E-Mail-JSON importieren"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg>Antrag</button>
     <input type="file" id="antrag-file-input" accept=".json,application/json" style="display:none" onchange="importAntragFromFile(event)">
     <button class="hdr-invite-btn" onclick="openInviteModal()" title="Antragslink für Interessenten erstellen"><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg>Einladen</button>
@@ -7593,6 +7644,41 @@ function fcDialogSchliessen(v){
   if(fcDialogFokus && fcDialogFokus.focus){ try{ fcDialogFokus.focus(); }catch(e){} }
   if(r) r(v);
 }
+
+// --- Darstellung: Automatisch / Hell / Dunkel (nur dieses Gerät, kein Sync) ---
+// farbmodusSetzen() steht im <head>, damit die Farbe schon vor dem ersten Zeichnen stimmt.
+var FARB_MODI={auto:{name:'Automatisch',ico:'farbauto'}, hell:{name:'Hell',ico:'sonne'}, dunkel:{name:'Dunkel',ico:'mond'}};
+function farbmodusAktuell(){
+  var f=null; try{ f=localStorage.getItem('sgO_farbmodus'); }catch(e){}
+  return (f==='hell'||f==='dunkel')?f:'auto';
+}
+function farbKnopfRender(){
+  var b=document.getElementById('farb-btn'); if(!b) return;
+  var m=FARB_MODI[farbmodusAktuell()];
+  b.innerHTML=ico(m.ico);
+  b.title='Darstellung: '+m.name;
+  b.setAttribute('aria-label','Darstellung wählen (jetzt '+m.name+')');
+}
+function farbmodusWaehlen(){
+  var jetzt=farbmodusAktuell();
+  fcDialog({
+    titel:'Darstellung',
+    text:'Automatisch folgt der Einstellung von Windows oder vom Handy.\nDie Wahl gilt nur für dieses Gerät.',
+    ico:FARB_MODI[jetzt].ico,
+    knoepfe:['auto','hell','dunkel'].map(function(k){
+      return {text:FARB_MODI[k].name, wert:k, ico:FARB_MODI[k].ico, stil:k===jetzt?'p':''};
+    })
+  }).then(function(w){
+    if(!w || !FARB_MODI[w]) return;
+    try{ if(w==='auto') localStorage.removeItem('sgO_farbmodus'); else localStorage.setItem('sgO_farbmodus',w); }catch(e){}
+    farbmodusSetzen(w); farbKnopfRender();
+  });
+}
+// Zweites Fenster der App (z. B. Browser und installierte App) zieht mit
+window.addEventListener('storage',function(e){
+  if(e.key==='sgO_farbmodus' || e.key===null){ farbmodusSetzen(farbmodusAktuell()); farbKnopfRender(); }
+});
+farbKnopfRender();
 
 // CSV-Import: Ersetzen oder Zusammenführen
 function fcCsvModus(file, vorhanden, neu){
