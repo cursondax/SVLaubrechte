@@ -46,8 +46,10 @@ Die Daten der Mitgliederverwaltung dürfen auf keinen Fall verloren gehen.
        Tippfehler in der Umleitungs-URI in Entra (Bert), Hochladen über die
        ID des App-Ordners statt über den Pfad (a43373e).
        **Bestätigt 14.12.2026 (Bert):** „Jetzt sichern“ legt die JSON-Dateien
-       im Vereins-OneDrive ab, auch die Protokolle (über 4 MB, Upload in
-       Stücken). Optional noch: alten Entra-Schlüssel löschen.
+       im Vereins-OneDrive ab: Mitglieder 95 KB, Protokolle 173 KB.
+       Der Upload in Stücken (erst ab 4 MB je Datei) wurde dabei nicht
+       gebraucht und ist nur mit Attrappen geprüft. Optional noch: alten
+       Entra-Schlüssel löschen.
 3. [ ] **Bert:** Empfänger der Warnmails klären. Standard ist
        info@schuetzenverein-lau-brechte.de, das Postfach liegt bei IONOS.
        Bleibt es nach der Kündigung nicht, `SICHERUNG_WARNUNG_AN` setzen.
