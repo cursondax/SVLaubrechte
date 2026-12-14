@@ -40,17 +40,28 @@ Die Daten der Mitgliederverwaltung dürfen auf keinen Fall verloren gehen.
        offline_access, User.Read delegiert, ohne Admin-Zustimmung.
        Schritt 2 bis 4 ebenfalls erledigt (Resend-Schlüssel „SVLB Sicherung“,
        Vercel-Variablen MS_CLIENT_ID, MS_CLIENT_SECRET, RESEND_API_KEY,
-       SICHERUNG_WARNUNG_AN, SQL ausgeführt). **Weiter mit Schritt 5 (verbinden).** Entra zeigt die Warnung
-       „unverifizierter Herausgeber bei mehrinstanzenfähigen Apps“: Scheitert in
-       Schritt 5 die Zustimmung, unter Authentifizierung auf „Nur persönliche
-       Microsoft-Konten“ umstellen.
+       SICHERUNG_WARNUNG_AN, SQL ausgeführt). **Schritt 5 erledigt:** am
+       14.12.2026 um 20:24 Uhr mit info@schuetzenverein-lau-brechte.de verbunden.
+       Dabei behoben und live: CSP `form-action` für login.live.com (9958b17),
+       Tippfehler in der Umleitungs-URI in Entra (Bert), Hochladen über die
+       ID des App-Ordners statt über den Pfad (a43373e).
+       **Noch zu bestätigen:** „Jetzt sichern“ lädt auch die Protokolle hoch
+       (über 4 MB, Upload in Stücken). Alten Entra-Schlüssel löschen (optional).
 3. [ ] **Bert:** Empfänger der Warnmails klären. Standard ist
        info@schuetzenverein-lau-brechte.de, das Postfach liegt bei IONOS.
        Bleibt es nach der Kündigung nicht, `SICHERUNG_WARNUNG_AN` setzen.
 4. [ ] **Bert:** Handy und iPad umstellen (Mitgliederverwaltung und
        Schriftführer, Schritt 5 bis 7 in `server/ANLEITUNG.md`, Stufe 2).
 5. [ ] **Bert:** Erste Sicherung im Vereins-OneDrive prüfen
-       (Apps → SV Lau-Brechte Sicherung).
+       (Apps → SV Lau-Brechte Sicherung). Die erste geplante Sicherung
+       kommt etwa 6,5 Tage nach der ersten von Hand.
+   - Stand in der App (gebaut 14.12.2026 auf dem Zweig, noch nicht live):
+     Zeile „OneDrive: zuletzt gesichert am …“ in der Karte Cloud-Sync
+     (Reiter „Import und Speichern“), orangefarbener Hinweis unter den
+     Reitern bei Fehler, Rückgang, nicht verbunden oder älter als 9 Tage.
+     Quelle `GET /api/sync?action=sicherung` (nur Zeiten und Zahlen, fragt
+     nicht bei Microsoft an). Knopf „Testmail senden“ auf `/api/onedrive`
+     prüft, ob die Warnmails über Resend ankommen.
 6. [ ] **Bert:** Im IONOS-Webspace den Ordner `svlb` löschen (damit wird der
        alte Schlüssel aus dem Git-Verlauf wertlos). MedienKiosk (`galerie/`)
        wird nicht mehr genutzt und kann mit weg.

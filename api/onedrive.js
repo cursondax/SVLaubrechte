@@ -5,6 +5,7 @@
 //                       aktion=verbinden  zur Microsoft-Anmeldung (Vereinskonto)
 //                       aktion=sichern    jetzt sichern
 //                       aktion=bestaetigen  Rückgang der Mitgliederzahl als gewollt bestätigen
+//                       aktion=testmail   Testmail an den Empfänger der Warnungen
 //                       aktion=trennen    Verbindung zum OneDrive löschen
 //   GET  /api/onedrive?code=…&state=…     Rückkehr von Microsoft
 //
@@ -15,7 +16,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { koerper, tokenEingerichtet, tokenRichtig, signieren, protokollieren } from './_svlb.js';
 import {
   msEingerichtet, anmeldeAdresse, rueckrufAdresse, codeEinloesen, sichern, trennen,
-  uebersicht, rueckgangBestaetigen, BEHALTEN_TAGE, BEHALTEN_MONATE
+  uebersicht, rueckgangBestaetigen, testmail, BEHALTEN_TAGE, BEHALTEN_MONATE
 } from './_sicherung.js';
 
 const COOKIE = 'svlb_od';
@@ -75,6 +76,7 @@ function formular(hinweis) {
   ${knopf('sichern', 'Jetzt sichern', 'zweit')}
   ${knopf('verbinden', 'Mit OneDrive verbinden', 'zweit')}
   ${hinweis && hinweis.bestaetigen ? knopf('bestaetigen', 'Rückgang bestätigen', 'zweit') : ''}
+  ${knopf('testmail', 'Testmail senden', 'zweit')}
   ${knopf('trennen', 'Verbindung trennen', 'gefahr')}
  </div>
 </form>`;
@@ -99,6 +101,7 @@ function standHtml(u) {
       <span class="klein">${esc(s.letzte.mitglieder)} Mitglieder (Version ${esc(s.letzte.rev)}), ${esc(s.letzte.protokolle)} Protokolle · Anlass: ${esc(s.letzte.anlass === 'zeitplan' ? 'wöchentlich' : 'von Hand')}</span></div>`;
   }
   if (s.warnung) h += `<p class="klein">Letzte Warnmail: ${zeit(s.warnung.zeit)} · ${esc(s.warnung.betreff)} · ${esc(s.warnung.mail)}</p>`;
+  if (s.testmail) h += `<p class="klein">Letzte Testmail: ${zeit(s.testmail.zeit)} · ${esc(s.testmail.mail)}</p>`;
   if (u.dateien) {
     h += `<h2>Dateien im OneDrive (Ordner Apps)</h2>`;
     if (!u.dateien.length) h += '<p class="klein">Noch keine Dateien.</p>';
@@ -176,6 +179,9 @@ export default async function handler(req, res) {
     } else if (aktion === 'bestaetigen') {
       const ref = await rueckgangBestaetigen();
       vorweg = meldung(`Bestätigt. Neue Vergleichsgröße: ${esc(ref.mitglieder)} Mitglieder, ${esc(ref.protokolle)} Protokolle. Ab der nächsten Sicherung wird wieder aufgeräumt.`, 'ok');
+    } else if (aktion === 'testmail') {
+      const r = await testmail();
+      vorweg = meldung(esc(r.meldung) + (r.ok ? '. Bitte im Postfach nachsehen, auch im Spam-Ordner.' : ''), r.ok ? 'ok' : 'fehler');
     } else if (aktion === 'trennen') {
       await trennen();
       vorweg = meldung('Verbindung getrennt. Die Dateien im OneDrive bleiben erhalten. Den Zugriff der App kann das Vereinskonto zusätzlich unter account.live.com/consent/Manage entziehen.', 'ok');

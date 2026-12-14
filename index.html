@@ -825,6 +825,15 @@ tbody td a:hover{text-decoration:underline}
 .sync-card.connected .sync-ico{background:var(--okbg);color:var(--ok)}
 .sync-state-line{font-size:.9rem;color:var(--ink2);margin-top:.45rem}
 .sync-state-line strong{color:var(--ink)}
+/* Stand der OneDrive-Sicherung: Zeile in der Sync-Karte und Hinweis unter den Reitern */
+.sync-od-line{font-size:.9rem;margin-top:.3rem;color:var(--ink2)}
+.sync-od-line.ok{color:var(--ok)}
+.sync-od-line.warn{color:var(--warn);font-weight:600}
+.od-warnung{display:flex;align-items:flex-start;gap:.6rem;background:var(--warnbg);border:1.5px solid var(--warn);border-radius:var(--r);padding:.75rem .6rem .75rem 1rem;margin:0 0 1rem;color:var(--ink);font-size:.92rem;line-height:1.45}
+.od-warnung strong{color:var(--warn)}
+.od-warnung .od-text{flex:1;cursor:pointer}
+.od-warnung button{flex:none;background:none;border:0;color:var(--warn);font:inherit;font-size:1.4rem;line-height:1;cursor:pointer;min-width:44px;min-height:44px;margin:-.6rem 0;border-radius:10px}
+.od-warnung button:hover{background:rgba(0,0,0,.06)}
 .snap-list{list-style:none;max-height:360px;overflow-y:auto;border:1px solid var(--line2);border-radius:14px;background:var(--surface);margin-top:.5rem}
 .snap-list li{display:flex;justify-content:space-between;align-items:center;gap:.7rem;padding:.6rem .9rem;border-bottom:1px solid var(--line);font-size:.92rem;flex-wrap:wrap}
 .snap-list li:last-child{border-bottom:none}
@@ -1425,6 +1434,12 @@ body:not([data-tab="uebersicht"]) .fc-hoch{display:none}
     <button class="tab" onclick="showTab('import',this)"><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg>Import und Speichern</button>
   </nav>
 
+  <!-- Warnhinweis, wenn die OneDrive-Sicherung nicht läuft (sicherungZeigen) -->
+  <div class="od-warnung" id="od-warnung" role="alert" style="display:none">
+    <div class="od-text" id="od-warnung-text" onclick="showTab('import',null,'bn-more')" title="Zu Import und Speichern"></div>
+    <button type="button" onclick="sicherungWarnungAusblenden()" aria-label="Hinweis ausblenden" title="Bis zur nächsten Änderung ausblenden">&times;</button>
+  </div>
+
   <!-- START (Kommandozentrale): zeigt nur vorhandene Daten, schreibt nichts -->
   <div class="sec on" id="sec-start">
     <!-- Welcome-Banner bei leerer App (kein localStorage, kein Inline-Fallback) -->
@@ -1719,6 +1734,7 @@ body:not([data-tab="uebersicht"]) .fc-hoch{display:none}
             <h3 id="sync-card-title">Cloud-Sync &ndash; nicht eingerichtet</h3>
             <p id="sync-card-text">Daten werden derzeit nur lokal im Browser gespeichert. Mit Cloud-Sync werden alle &Auml;nderungen automatisch auf dem Vereinsserver gesichert &ndash; Backup &uuml;ber alle Ger&auml;te.</p>
             <div class="sync-state-line" id="sync-state-line" style="display:none"></div>
+            <div class="sync-od-line" id="sync-od-line" style="display:none"></div>
             <div class="sync-actions">
               <button class="btn btn-save" id="sync-btn-setup" onclick="syncOpenSetup()"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg>Einrichten</button>
               <button class="btn btn-clear" id="sync-btn-now" onclick="syncManualPush()" style="display:none"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg>Jetzt synchronisieren</button>
@@ -5894,6 +5910,7 @@ function renderSyncCard(){
     bSet.style.display = '';
     bNow.style.display = 'none';
     bDis.style.display = 'none';
+    sicherungZeigen();
     return;
   }
   card.classList.add('connected');
@@ -5913,6 +5930,90 @@ function renderSyncCard(){
   bSet.style.display = 'none';
   bNow.style.display = '';
   bDis.style.display = '';
+  sicherungZeigen();
+}
+
+// === Stand der wöchentlichen OneDrive-Sicherung ============================
+// Nur Anzeige. Der Server fragt dafür nicht bei Microsoft an, sondern liest
+// den zuletzt gespeicherten Stand (/api/sync?action=sicherung).
+var sicherungStand = null;        // letzte Antwort des Servers
+var sicherungAbruf = 0;           // Zeitpunkt des letzten Abrufs
+var sicherungFehlt = false;       // Abruf fehlgeschlagen
+var SICHERUNG_ABRUF_MS = 10*60*1000;
+var SICHERUNG_AUS_KEY = 'sgO_odWarnungAus';
+
+function sicherungHolen(sofort){
+  if(!syncIsConfigured())return;
+  if(!sofort && Date.now()-sicherungAbruf < SICHERUNG_ABRUF_MS)return;
+  sicherungAbruf = Date.now();
+  syncFetchJson('?action=sicherung').then(function(d){
+    // Ältere Server kennen die Abfrage nicht und liefern die Mitgliederliste
+    if(!d || typeof d.eingerichtet !== 'boolean') throw new Error('unbekannte Antwort');
+    sicherungStand = d; sicherungFehlt = false;
+    sicherungZeigen();
+  }).catch(function(){
+    sicherungFehlt = true;
+    sicherungZeigen();
+  });
+}
+
+function sicherungDatum(iso){
+  var d = new Date(iso);
+  if(isNaN(d))return '';
+  return d.toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' Uhr';
+}
+
+// Gibt es ein Problem? Dann {kurz, lang}, sonst null.
+function sicherungProblem(s){
+  if(!s || !s.eingerichtet)return null;
+  if(!s.verbunden)return {kurz:'nicht verbunden', lang:'Die wöchentliche Sicherung auf den Vereins-OneDrive ist <strong>nicht verbunden</strong>. Unter /api/onedrive mit dem Vereinskonto neu verbinden.'};
+  if(s.fehler)return {kurz:'Fehler am '+sicherungDatum(s.fehler.zeit), lang:'<strong>Sicherung auf den OneDrive fehlgeschlagen</strong> ('+sicherungDatum(s.fehler.zeit)+'): '+escapeHtml(s.fehler.text)};
+  if(s.pruefen)return {kurz:'Rückgang prüfen', lang:'<strong>Sicherung meldet einen auffälligen Rückgang:</strong> '+escapeHtml(s.pruefen.text)+'. Bitte unter /api/onedrive prüfen und bestätigen.'};
+  if(s.ueberfaellig){
+    if(!s.letzte)return {kurz:'noch keine Sicherung', lang:'Auf den Vereins-OneDrive wurde <strong>noch keine Sicherung</strong> abgelegt.'};
+    var tage = Math.floor((Date.now()-new Date(s.letzte.zeit).getTime())/86400000);
+    return {kurz:'seit '+tage+' Tagen keine Sicherung', lang:'Die letzte Sicherung auf den Vereins-OneDrive ist <strong>'+tage+' Tage alt</strong> (wöchentlich wäre richtig).'};
+  }
+  return null;
+}
+
+function sicherungZeigen(){
+  var line = document.getElementById('sync-od-line');
+  var box  = document.getElementById('od-warnung');
+  var txt  = document.getElementById('od-warnung-text');
+  var s = sicherungStand;
+  if(line){
+    line.classList.remove('ok','warn');
+    if(!syncIsConfigured() || (!s && !sicherungFehlt)){ line.style.display='none'; }
+    else {
+      line.style.display = '';
+      var p = sicherungProblem(s);
+      if(!s){ line.textContent = 'OneDrive-Sicherung: Stand gerade nicht abrufbar.'; }
+      else if(!s.eingerichtet){ line.textContent = 'OneDrive-Sicherung: noch nicht eingerichtet.'; }
+      else if(p){ line.classList.add('warn'); line.textContent = '⚠ OneDrive-Sicherung: '+p.kurz; }
+      else {
+        line.classList.add('ok');
+        line.textContent = '✔ OneDrive: zuletzt gesichert am '+sicherungDatum(s.letzte.zeit)
+          +' ('+s.letzte.mitglieder+' Mitglieder, '+s.letzte.protokolle+' Protokolle)';
+      }
+    }
+  }
+  if(box && txt){
+    var pr = syncIsConfigured() ? sicherungProblem(s) : null;
+    var aus = '';
+    try{ aus = sessionStorage.getItem(SICHERUNG_AUS_KEY)||''; }catch(e){}
+    if(pr && aus !== pr.lang){
+      txt.innerHTML = '⚠ '+pr.lang+' <span style="white-space:nowrap">Details unter „Import und Speichern“.</span>';
+      box.style.display = '';
+    } else box.style.display = 'none';
+  }
+}
+
+// Ausblenden gilt bis zum Schließen der App oder bis sich die Meldung ändert
+function sicherungWarnungAusblenden(){
+  var pr = sicherungProblem(sicherungStand);
+  try{ if(pr) sessionStorage.setItem(SICHERUNG_AUS_KEY, pr.lang); }catch(e){}
+  sicherungZeigen();
 }
 
 function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -5970,6 +6071,7 @@ function syncSaveSetup(){
       localStorage.setItem(SYNC_URL_KEY, url);
       localStorage.setItem(SYNC_TOKEN_KEY, token);
       syncLastError = '';
+      sicherungHolen(true);
       if(data && data.empty){
         // Server ist leer -> initialer Push
         syncShowSetupStatus('✔ Verbunden! Lade Mitgliederdaten auf den Server…','ok');
@@ -6318,6 +6420,7 @@ function syncBootstrap(){
   if(!syncIsConfigured()){syncSetStatus('','Sync aus');return;}
   syncSetStatus('busy','Verbinde…');
   syncCheckServer(false);
+  sicherungHolen(true);
 }
 
 // Abgleich mit dem Server. headOnly: erst nur die Versionsnummer holen
@@ -6455,6 +6558,7 @@ window.addEventListener('pagehide', function(){syncFlushNow();});
 window.addEventListener('beforeunload', function(){syncFlushNow();});
 document.addEventListener('visibilitychange', function(){
   if(document.visibilityState === 'hidden'){ syncFlushNow(); return; }
+  sicherungHolen(false);
   // Zurueck in der App: hat ein anderes Geraet inzwischen gespeichert?
   if(syncIsConfigured() && !syncInFlight && !syncPushTimer && !syncConflictOpen
      && Date.now()-syncLastCheck > SYNC_CHECK_MS){

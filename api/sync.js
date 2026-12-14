@@ -5,9 +5,11 @@
 //   GET  /api/sync?action=list_snapshots Sicherungsstände und Tagesstände
 //   GET  /api/sync?action=snapshot&name= einen Stand laden
 //   GET  /api/sync?action=vorstand       nur Vorstand und Festvorstand (Schriftführer)
+//   GET  /api/sync?action=sicherung      Stand der OneDrive-Sicherung (Statuszeile der App)
 //   POST /api/sync                       speichern (409 bei veraltetem base_rev)
 //   POST /api/sync?action=import         einmalige Übernahme von raw-bert.de
 import { rpc, cors, fehler, zugang, koerper, protokollieren } from './_svlb.js';
+import { kurzstand } from './_sicherung.js';
 
 const NAME = /^(snap-\d{8}-\d{6}|day-\d{8})\.json$/;
 
@@ -49,6 +51,10 @@ export default async function handler(req, res) {
         const d = await rpc('svlb_sicherung_lesen', { p_art: 'mitglieder', p_name: name });
         if (!d) return fehler(res, 404, 'Snapshot nicht gefunden.');
         return res.status(200).json(d);
+      }
+      if (action === 'sicherung') {
+        res.setHeader('Cache-Control', 'no-store');
+        return res.status(200).json(await kurzstand());
       }
       if (action === 'vorstand') {
         // Bewusst KEINE Mitgliederliste, nur die beiden Ämter-Tabellen

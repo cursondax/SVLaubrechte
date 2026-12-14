@@ -249,7 +249,25 @@ async function warnmail(betreff, text) {
       text: text + '\n\nStand und Dateien: https://sv-laubrechte.vercel.app/api/onedrive\n\nDiese Nachricht kommt automatisch von der Mitgliederverwaltung.'
     })
   });
-  return r.ok ? 'Mail an ' + an.join(', ') : 'Mail fehlgeschlagen (' + r.status + ')';
+  if (r.ok) return 'Mail an ' + an.join(', ');
+  const j = await r.json().catch(() => ({}));
+  const grund = String(j.message || j.name || '').replace(/\s+/g, ' ').slice(0, 200);
+  return 'Mail fehlgeschlagen (' + r.status + (grund ? ': ' + grund : '') + ')';
+}
+
+// Testmail von Hand (Statusseite), höchstens einmal pro Minute
+export async function testmail() {
+  const stand = (await standLesen()) || {};
+  const z = stand.testmail && Date.parse(stand.testmail.zeit);
+  if (z && Date.now() - z < 60 * 1000) return { ok: false, meldung: 'Bitte eine Minute warten, bevor du die nächste Testmail schickst.' };
+  let erg;
+  try {
+    erg = await warnmail('Mitgliederverwaltung: Testmail der Sicherung',
+      'Dies ist eine Testmail. Kommt sie an, erreichen dich auch die Warnungen der wöchentlichen Sicherung auf den Vereins-OneDrive.');
+  } catch (e) { erg = 'Mail fehlgeschlagen'; protokollieren('sicherung testmail', e); }
+  stand.testmail = { zeit: new Date().toISOString(), mail: erg };
+  await standSchreiben(stand);
+  return { ok: erg.startsWith('Mail an'), meldung: erg };
 }
 
 // Höchstens eine Warnmail am Tag (außer wenn erzwungen)
@@ -381,4 +399,22 @@ export async function uebersicht() {
     } catch (e) { fehler = e.message; }
   } else if (z && z.kaputt) fehler = 'Gespeicherter Zugang unlesbar. Bitte neu verbinden.';
   return { stand, verbunden, dateien, fehler };
+}
+
+// Kurzer Stand für die App (Statuszeile und Warnhinweis), fragt nicht bei Microsoft an
+export async function kurzstand() {
+  const s = (await standLesen()) || {};
+  const eingerichtet = msEingerichtet();
+  const verbunden = eingerichtet ? !!(await rpc('svlb_zugang_lesen', { p_name: 'onedrive' })) : false;
+  const l = s.letzte || null;
+  const lz = l ? Date.parse(l.zeit) : NaN;
+  const fz = s.fehler ? Date.parse(s.fehler.zeit) : NaN;
+  return {
+    eingerichtet,
+    verbunden,
+    letzte: l ? { zeit: l.zeit, mitglieder: l.mitglieder, protokolle: l.protokolle, anlass: l.anlass } : null,
+    fehler: s.fehler && !(fz <= lz) ? { zeit: s.fehler.zeit, text: s.fehler.text } : null,
+    pruefen: s.pruefen ? { zeit: s.pruefen.zeit, text: s.pruefen.text } : null,
+    ueberfaellig: !(Date.now() - lz <= UEBERFAELLIG_MS)
+  };
 }

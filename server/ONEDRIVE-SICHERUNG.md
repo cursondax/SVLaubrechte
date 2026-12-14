@@ -136,9 +136,19 @@ Fertig. Ab jetzt sichert Vercel jede Woche von selbst: Vercel prüft täglich
 um 4:17 Uhr (Sommerzeit 5:17 Uhr) und sichert, sobald seit der letzten
 Sicherung 6,5 Tage vergangen sind.
 
+Danach einmal **„Testmail senden“** drücken und im Postfach (auch im
+Spam-Ordner) nachsehen. Kommt keine Mail, nennt die Seite den Grund von
+Resend. Ohne funktionierende Warnmail bemerkt niemand, wenn die Sicherung
+ausfällt.
+
 ## Später
 
-- **Stand ansehen / von Hand sichern / trennen:** dieselbe Seite
+- **Stand in der App:** Im Reiter „Import und Speichern“ steht in der Karte
+  Cloud-Sync die Zeile „OneDrive: zuletzt gesichert am …“. Läuft etwas
+  schief (Fehler, Rückgang, nicht verbunden, älter als 9 Tage), erscheint
+  zusätzlich ein orangefarbener Hinweis oben unter den Reitern. Ausblenden
+  gilt nur, bis die App geschlossen wird oder sich die Meldung ändert.
+- **Stand ansehen / von Hand sichern / trennen / Testmail:** dieselbe Seite
   `/api/onedrive`, Schlüssel eingeben, gewünschten Knopf drücken.
 - **Warnmail „Rückgang“:** Es fehlen mehr als 10 % der Mitglieder. Prüfen, ob
   das stimmt (z. B. viele Austritte zum Jahresende). Wenn ja, auf der Seite
