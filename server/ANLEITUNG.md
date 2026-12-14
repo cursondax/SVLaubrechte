@@ -105,67 +105,7 @@ Sicherung erhalten), oder Schritt 3 und 4 mit `--ersetzen` wiederholen.
 
 ## Stufe 2b: Wöchentliche Sicherung auf das Vereins-OneDrive
 
-Vercel legt jede Woche je eine Datei für Mitglieder und Protokolle im
-OneDrive des Vereinskontos ab, im Ordner **Apps → SV Lau-Brechte Sicherung**.
-Behalten werden die 5 neuesten Wochen und zusätzlich je Monat ein Stand für
-12 Monate. Schrumpft die Mitgliederzahl um mehr als 10 % oder ist sie 0, wird
-nichts gelöscht, die Datei bekommt den Zusatz „pruefen“ und es kommt eine
-Warnmail. Ebenso, wenn 9 Tage lang keine Sicherung geklappt hat.
-
-### 1. App-Registrierung im Plan-B-Mandanten (einmalig, am PC)
-
-1. https://entra.microsoft.com mit dem Plan-B-Administratorkonto öffnen.
-2. Links **Identität → Anwendungen → App-Registrierungen → Neue Registrierung**.
-3. Name: `SV Lau-Brechte Sicherung`.
-4. Unterstützte Kontotypen: **Konten in einem beliebigen Organisationsverzeichnis
-   und persönliche Microsoft-Konten**. Nur damit klappt die Anmeldung mit dem
-   privaten Vereinskonto.
-5. Umleitungs-URI: Plattform **Web**, Adresse
-   `https://sv-laubrechte.vercel.app/api/onedrive` → **Registrieren**.
-6. Auf der Übersichtsseite die **Anwendungs-ID (Client-ID)** in den
-   Passwortmanager kopieren.
-7. **Zertifikate & Geheimnisse → Neuer geheimer Clientschlüssel**, Ablauf
-   24 Monate. Den **Wert** (nicht die Geheimnis-ID) sofort in den
-   Passwortmanager kopieren, er ist nur einmal sichtbar. Ablaufdatum notieren.
-8. **API-Berechtigungen → Berechtigung hinzufügen → Microsoft Graph →
-   Delegierte Berechtigungen**: `Files.ReadWrite.AppFolder`, `User.Read`,
-   `offline_access`. Eine Administratorzustimmung ist nicht nötig.
-
-Die App sieht im OneDrive nur ihren eigenen Ordner, keine anderen Dateien.
-
-### 2. In Vercel eintragen
-
-Projekt **sv-laubrechte** → Settings → Environment Variables (Production):
-
-| Name | Wert |
-|---|---|
-| `MS_CLIENT_ID` | Anwendungs-ID aus Schritt 1.6 |
-| `MS_CLIENT_SECRET` | Geheimer Wert aus Schritt 1.7 |
-| `RESEND_API_KEY` | Schlüssel von resend.com (derselbe wie bei der Presse-App) |
-| `SICHERUNG_WARNUNG_AN` | optional: Adresse für Warnmails, sonst info@schuetzenverein-lau-brechte.de |
-
-Danach **Deployments → … → Redeploy**.
-
-### 3. Datenbank ergänzen
-
-`server/supabase.sql` noch einmal komplett im Supabase SQL Editor ausführen
-(legt die Tabelle `zugang` an, vorhandene Daten bleiben).
-
-### 4. Verbinden
-
-1. https://sv-laubrechte.vercel.app/api/onedrive öffnen.
-2. Den Zugangsschlüssel der Apps (`SYNC_TOKEN`) eingeben → **Mit OneDrive verbinden**.
-3. Mit dem **Vereinskonto** anmelden und zustimmen.
-4. Zurück auf der Seite steht „Gesichert: … Mitglieder, … Protokolle“.
-   Im OneDrive des Vereinskontos liegt jetzt der Ordner Apps → SV Lau-Brechte Sicherung.
-
-Ab jetzt läuft alles von selbst. Auf derselben Seite lässt sich jederzeit
-der Stand ansehen, von Hand sichern, ein gemeldeter Rückgang bestätigen
-oder die Verbindung trennen.
-
-**Wichtig:** Wird `CRON_SECRET` in Vercel geändert oder läuft der geheime
-Clientschlüssel ab, kommt eine Warnmail. Dann neuen Schlüssel erzeugen bzw.
-eintragen, Redeploy und unter `/api/onedrive` neu verbinden.
+Ausführliche Schritt-für-Schritt-Anleitung: **`server/ONEDRIVE-SICHERUNG.md`**.
 
 ---
 
