@@ -20,14 +20,14 @@ Die Daten der Mitgliederverwaltung dürfen auf keinen Fall verloren gehen.
   `svlb-verein` (Frankfurt). Einrichtung: `server/ANLEITUNG.md`.
 - Stufe 1 und 2 live (Commits 04cbbc7, 9457fcc): 223 Mitglieder und
   3 Protokolle übernommen, PC und Schriftführer verbunden.
-- OneDrive-Sicherung gebaut und mit Attrappen getestet (Commit a313439 im
-  Zweig `claude/epic-cori-4hjhhs`, **noch nicht auf `main`**):
+- OneDrive-Sicherung gebaut und mit Attrappen getestet, seit 14.12.2026 auf
+  `main` (Commit a313439):
   `api/onedrive.js`, `api/_sicherung.js`, Tabelle `svlb.zugang`.
 
 ## Offen, in dieser Reihenfolge
 
-1. [ ] **Claude:** Zweig `claude/epic-cori-4hjhhs` nach `main` übernehmen,
-       sobald Bert es sagt. Danach Vercel-Deployment prüfen
+1. [x] **Claude:** Zweig `claude/epic-cori-4hjhhs` nach `main` übernommen
+       (14.12.2026, auf Berts Wort). Danach Vercel-Deployment prüfen
        (`gh api repos/cursondax/SVLaubrechte/commits/<sha>/status`) und
        `/api/onedrive` aufrufen (muss die Seite „Sicherung auf OneDrive“ zeigen).
 2. [ ] **Bert:** OneDrive-Sicherung einrichten nach
@@ -38,7 +38,9 @@ Die Daten der Mitgliederverwaltung dürfen auf keinen Fall verloren gehen.
        Kontotyp „Alle Microsoft-Kontobenutzer“, Web-URI gesetzt, Geheimnis
        angelegt (Wert im Passwortmanager), Berechtigungen Files.ReadWrite.AppFolder,
        offline_access, User.Read delegiert, ohne Admin-Zustimmung.
-       Weiter mit Schritt 2 (Resend-Schlüssel). Entra zeigt die Warnung
+       Schritt 2 bis 4 ebenfalls erledigt (Resend-Schlüssel „SVLB Sicherung“,
+       Vercel-Variablen MS_CLIENT_ID, MS_CLIENT_SECRET, RESEND_API_KEY,
+       SICHERUNG_WARNUNG_AN, SQL ausgeführt). **Weiter mit Schritt 5 (verbinden).** Entra zeigt die Warnung
        „unverifizierter Herausgeber bei mehrinstanzenfähigen Apps“: Scheitert in
        Schritt 5 die Zustimmung, unter Authentifizierung auf „Nur persönliche
        Microsoft-Konten“ umstellen.
