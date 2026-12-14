@@ -56,8 +56,10 @@ Die Daten der Mitgliederverwaltung dürfen auf keinen Fall verloren gehen.
        **Stand 14.12.2026:** Bert geht davon aus, dass das Postfach bleibt.
        Vor der Kündigung bei IONOS bestätigen lassen; sonst Variable setzen,
        neu bereitstellen und die Testmail wiederholen.
-4. [ ] **Bert:** Handy und iPad umstellen (Mitgliederverwaltung und
+4. [x] **Bert:** Handy und iPad umstellen (Mitgliederverwaltung und
        Schriftführer, Schritt 5 bis 7 in `server/ANLEITUNG.md`, Stufe 2).
+       **Erledigt 14.12.2026 (Bert):** neuer Schlüssel auf iPhone und iPad
+       eingegeben.
 5. [ ] **Bert:** Erste Sicherung im Vereins-OneDrive prüfen
        (Apps → SV Lau-Brechte Sicherung). Die erste geplante Sicherung
        kommt etwa 6,5 Tage nach der ersten von Hand.
