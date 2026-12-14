@@ -71,9 +71,11 @@ Die Daten der Mitgliederverwaltung dürfen auf keinen Fall verloren gehen.
      nicht bei Microsoft an). Knopf „Testmail senden“ auf `/api/onedrive`
      prüft, ob die Warnmails über Resend ankommen. **Bestätigt 14.12.2026
      (Bert): Testmail an info@ angekommen.**
-6. [ ] **Bert:** Im IONOS-Webspace den Ordner `svlb` löschen (damit wird der
+6. [x] **Bert:** Im IONOS-Webspace den Ordner `svlb` löschen (damit wird der
        alte Schlüssel aus dem Git-Verlauf wertlos). MedienKiosk (`galerie/`)
        wird nicht mehr genutzt und kann mit weg.
+       **Erledigt 14.12.2026 (Bert):** Ordner `svlb` gelöscht. `galerie/`
+       ungeklärt.
 7. [ ] **Bert:** Vor der Kündigung prüfen, was sonst am Paket hängt
        (Website des Vereins, Mailpostfächer). Dann kündigen.
        **Stand 14.12.2026:** Kündigung zurückgestellt, Bert klärt vorher
