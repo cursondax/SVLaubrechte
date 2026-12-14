@@ -55,7 +55,7 @@ Die Daten der Mitgliederverwaltung dürfen auf keinen Fall verloren gehen.
 5. [ ] **Bert:** Erste Sicherung im Vereins-OneDrive prüfen
        (Apps → SV Lau-Brechte Sicherung). Die erste geplante Sicherung
        kommt etwa 6,5 Tage nach der ersten von Hand.
-   - Stand in der App (gebaut 14.12.2026 auf dem Zweig, noch nicht live):
+   - Stand in der App (live seit 14.12.2026, Commit dbb0c1f):
      Zeile „OneDrive: zuletzt gesichert am …“ in der Karte Cloud-Sync
      (Reiter „Import und Speichern“), orangefarbener Hinweis unter den
      Reitern bei Fehler, Rückgang, nicht verbunden oder älter als 9 Tage.
