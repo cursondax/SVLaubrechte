@@ -33,6 +33,15 @@ Die Daten der Mitgliederverwaltung dürfen auf keinen Fall verloren gehen.
 2. [ ] **Bert:** OneDrive-Sicherung einrichten nach
        **`server/ONEDRIVE-SICHERUNG.md`** (App-Registrierung im Plan-B-Entra,
        Resend-Schlüssel, Vercel-Variablen, SQL erneut ausführen, verbinden).
+       **Stand 14.12.2026:** Schritt 1 (Entra) erledigt: App „SV Lau-Brechte
+       Sicherung“, Anwendungs-ID `6b469cbc-f84e-4232-a935-6d2b690239c0`,
+       Kontotyp „Alle Microsoft-Kontobenutzer“, Web-URI gesetzt, Geheimnis
+       angelegt (Wert im Passwortmanager), Berechtigungen Files.ReadWrite.AppFolder,
+       offline_access, User.Read delegiert, ohne Admin-Zustimmung.
+       Weiter mit Schritt 2 (Resend-Schlüssel). Entra zeigt die Warnung
+       „unverifizierter Herausgeber bei mehrinstanzenfähigen Apps“: Scheitert in
+       Schritt 5 die Zustimmung, unter Authentifizierung auf „Nur persönliche
+       Microsoft-Konten“ umstellen.
 3. [ ] **Bert:** Empfänger der Warnmails klären. Standard ist
        info@schuetzenverein-lau-brechte.de, das Postfach liegt bei IONOS.
        Bleibt es nach der Kündigung nicht, `SICHERUNG_WARNUNG_AN` setzen.
