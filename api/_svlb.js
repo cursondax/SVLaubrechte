@@ -9,9 +9,10 @@
 //   SVLB_SUPABASE_URL      Adresse des Supabase-Projekts des Vereins
 //   SVLB_SUPABASE_SECRET   geheimer Schlüssel (sb_secret_…) dieses Projekts
 //   SYNC_TOKEN             Zugangsschlüssel der Apps (mindestens 32 Zeichen)
-//   CRON_SECRET            optional, schützt das tägliche Lebenszeichen
+//   CRON_SECRET            schützt den täglichen Aufruf; daraus wird auch der
+//                          Schlüssel für die gespeicherte OneDrive-Anmeldung abgeleitet
 import { createClient } from '@supabase/supabase-js';
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual, createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 
 let db = null;
 export function datenbank() {
@@ -71,20 +72,53 @@ export function fehler(res, status, text, extra) {
 
 function streuwert(s) { return createHash('sha256').update(String(s)).digest(); }
 
-// Zugangsschlüssel prüfen. Gibt true zurück oder hat bereits geantwortet.
-export async function zugang(req, res) {
+export function tokenEingerichtet() { return (process.env.SYNC_TOKEN || '').length >= 32; }
+
+// Einen übergebenen Schlüssel prüfen (zeitkonstant). Bei falschem Schlüssel
+// eine Sekunde Pause, das bremst Durchprobieren.
+export async function tokenRichtig(gegeben) {
   const erwartet = process.env.SYNC_TOKEN || '';
-  if (erwartet.length < 32) { fehler(res, 500, 'Server-Token nicht gesetzt (SYNC_TOKEN, mindestens 32 Zeichen).'); return false; }
+  const g = String(gegeben || '').replace(/\s+/g, '');
+  if (erwartet.length < 32 || !g) return false;
+  if (timingSafeEqual(streuwert(g), streuwert(erwartet))) return true;
+  await new Promise(r => setTimeout(r, 1000));
+  return false;
+}
+
+// Zugangsschlüssel aus dem Authorization-Kopf prüfen. Gibt true zurück oder hat bereits geantwortet.
+export async function zugang(req, res) {
+  if (!tokenEingerichtet()) { fehler(res, 500, 'Server-Token nicht gesetzt (SYNC_TOKEN, mindestens 32 Zeichen).'); return false; }
   const m = /^Bearer\s+(.+)$/i.exec(req.headers.authorization || '');
   const gegeben = m ? m[1].trim() : '';
   if (!gegeben) { fehler(res, 401, 'Authorization-Header fehlt.'); return false; }
-  if (!timingSafeEqual(streuwert(gegeben), streuwert(erwartet))) {
-    // Kurze Pause bremst Durchprobieren
-    await new Promise(r => setTimeout(r, 1000));
-    fehler(res, 401, 'Token ungueltig.');
-    return false;
-  }
+  if (!(await tokenRichtig(gegeben))) { fehler(res, 401, 'Token ungueltig.'); return false; }
   return true;
+}
+
+// Verschlüsselung für gespeicherte Zugänge (AES-256-GCM). Der Schlüssel liegt
+// nicht in der Datenbank, sondern wird aus CRON_SECRET in Vercel abgeleitet.
+// Wird CRON_SECRET geändert, muss der OneDrive neu verbunden werden.
+function geheimSchluessel() {
+  const g = process.env.CRON_SECRET || '';
+  if (g.length < 16) { const e = new Error('CRON_SECRET fehlt in Vercel (mindestens 16 Zeichen).'); e.status = 500; throw e; }
+  return createHash('sha256').update('svlb-zugang:' + g).digest();
+}
+export function verschluesseln(text) {
+  const iv = randomBytes(12);
+  const c = createCipheriv('aes-256-gcm', geheimSchluessel(), iv);
+  const daten = Buffer.concat([c.update(String(text), 'utf8'), c.final()]);
+  return ['v1', iv.toString('base64'), c.getAuthTag().toString('base64'), daten.toString('base64')].join('.');
+}
+export function entschluesseln(wert) {
+  const [v, iv, tag, daten] = String(wert || '').split('.');
+  if (v !== 'v1' || !daten) throw new Error('Gespeicherter Zugang unlesbar.');
+  const d = createDecipheriv('aes-256-gcm', geheimSchluessel(), Buffer.from(iv, 'base64'));
+  d.setAuthTag(Buffer.from(tag, 'base64'));
+  return Buffer.concat([d.update(Buffer.from(daten, 'base64')), d.final()]).toString('utf8');
+}
+
+export function signieren(text) {
+  return createHmac('sha256', 'svlb-signatur:' + (process.env.SYNC_TOKEN || '')).update(String(text)).digest('base64url');
 }
 
 // Request-Body als Objekt (Vercel liefert JSON meist schon geparst)

@@ -33,15 +33,26 @@ create table if not exists svlb.sicherung (
   primary key (art, name)
 );
 
+-- Zugang zum Vereins-OneDrive (verschlüsselt) und Stand der wöchentlichen
+-- Sicherung. Seit 14.12.2026.
+create table if not exists svlb.zugang (
+  name      text primary key check (name in ('onedrive', 'sicherung')),
+  wert      text not null,
+  geaendert timestamptz not null default now()
+);
+
 alter table svlb.stand     enable row level security;
 alter table svlb.sicherung enable row level security;
+alter table svlb.zugang    enable row level security;
 -- Nur der Server-Schlüssel (service_role) darf lesen und schreiben. In Supabase
 -- übergeht service_role die Zeilensperre ohnehin; die Regeln machen das
 -- ausdrücklich, damit es nicht an dieser Sonderrolle hängt.
 drop policy if exists svlb_server on svlb.stand;
 drop policy if exists svlb_server on svlb.sicherung;
+drop policy if exists svlb_server on svlb.zugang;
 create policy svlb_server on svlb.stand     for all to service_role using (true) with check (true);
 create policy svlb_server on svlb.sicherung for all to service_role using (true) with check (true);
+create policy svlb_server on svlb.zugang    for all to service_role using (true) with check (true);
 revoke all on all tables in schema svlb from public, anon, authenticated;
 grant select, insert, update, delete on all tables in schema svlb to service_role;
 
@@ -271,6 +282,23 @@ language sql stable as $$
     'mitglieder', (select svlb._anzahl('mitglieder', daten) from svlb.stand where art = 'mitglieder'))
 $$;
 
+-- Zugang und Stand der OneDrive-Sicherung (Wert leer = löschen)
+create or replace function public.svlb_zugang_lesen(p_name text) returns text
+language sql stable as $$
+  select wert from svlb.zugang where name = p_name
+$$;
+
+create or replace function public.svlb_zugang_setzen(p_name text, p_wert text) returns void
+language plpgsql as $$
+begin
+  if p_wert is null or p_wert = '' then
+    delete from svlb.zugang where name = p_name;
+  else
+    insert into svlb.zugang(name, wert, geaendert) values (p_name, p_wert, now())
+    on conflict (name) do update set wert = excluded.wert, geaendert = excluded.geaendert;
+  end if;
+end $$;
+
 -- ---------------------------------------------------------------------
 -- Rechte: nur der geheime Server-Schlüssel darf die Funktionen aufrufen
 -- ---------------------------------------------------------------------
@@ -281,6 +309,8 @@ revoke all on function public.svlb_mitglieder_speichern(jsonb)                  
 revoke all on function public.svlb_protokoll_speichern(text, int, jsonb, boolean, text, boolean) from public, anon, authenticated;
 revoke all on function public.svlb_import(text, text, text, jsonb, boolean)            from public, anon, authenticated;
 revoke all on function public.svlb_ping()                                              from public, anon, authenticated;
+revoke all on function public.svlb_zugang_lesen(text)                                  from public, anon, authenticated;
+revoke all on function public.svlb_zugang_setzen(text, text)                           from public, anon, authenticated;
 revoke all on all functions in schema svlb                                             from public, anon, authenticated;
 
 grant execute on function public.svlb_lesen(text)                                      to service_role;
@@ -290,4 +320,6 @@ grant execute on function public.svlb_mitglieder_speichern(jsonb)               
 grant execute on function public.svlb_protokoll_speichern(text, int, jsonb, boolean, text, boolean) to service_role;
 grant execute on function public.svlb_import(text, text, text, jsonb, boolean)         to service_role;
 grant execute on function public.svlb_ping()                                           to service_role;
+grant execute on function public.svlb_zugang_lesen(text)                               to service_role;
+grant execute on function public.svlb_zugang_setzen(text, text)                        to service_role;
 grant execute on all functions in schema svlb                                          to service_role;

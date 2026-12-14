@@ -1,12 +1,30 @@
 {
-  "regions": ["fra1"],
+  "regions": [
+    "fra1"
+  ],
   "crons": [
-    { "path": "/api/wach", "schedule": "17 3 * * *" }
+    {
+      "path": "/api/wach",
+      "schedule": "17 3 * * *"
+    }
   ],
   "headers": [
     {
       "source": "/api/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "no-store" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
-  ]
+  ],
+  "functions": {
+    "api/wach.js": {
+      "maxDuration": 60
+    },
+    "api/onedrive.js": {
+      "maxDuration": 60
+    }
+  }
 }
